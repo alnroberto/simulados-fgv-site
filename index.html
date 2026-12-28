@@ -3,28 +3,40 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulados FGV — Tributário RFB 2023</title>
 <style>
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:860px;margin:0 auto;padding:16px;line-height:1.55;color:#17202a;background:#f7f8fa}
-h1{font-size:1.4rem} .card{background:#fff;border:1px solid #dfe3e8;border-radius:12px;padding:18px;margin:14px 0}
-.fonte{color:#5b6b7a;font-size:.85rem}.alt{display:block;width:100%;text-align:left;background:#fff;border:1px solid #ccd3db;border-radius:9px;padding:11px 13px;margin:8px 0;cursor:pointer;font:inherit}
-.alt.marcada{border-color:#1565c0;background:#e8f1fc;box-shadow:inset 0 0 0 1px #1565c0}
+/* Paleta do Terapia Verdade */
+:root{--bg:#eef2ec;--surface:#ffffff;--surface2:#e3ece2;--ink:#14313a;--muted:#506975;--teal:#0e4a52;--teal2:#17707c;--amber:#9c520d;--amber-soft:#f7e3cd;--sage:#7fa08a;--line:#cfdcd2;--danger:#b3402e;--ok:#2e7d5b;--shadow:0 10px 30px rgba(14,58,66,.12);--radius:18px}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1d21;--surface:#122a2f;--surface2:#18363c;--ink:#e8f0ea;--muted:#a7bfb6;--teal:#7fc4c9;--teal2:#5aa7b1;--amber:#eda356;--amber-soft:#3d2c1a;--sage:#8fb59c;--line:#27484e;--danger:#e08a76;--ok:#7fc79e;--shadow:0 10px 30px rgba(0,0,0,.35)}}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:860px;margin:0 auto;padding:16px;line-height:1.55;color:var(--ink);background:var(--bg)}
+h1{font-size:1.4rem;color:var(--teal)} .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:14px 0}
+.fonte{color:var(--muted);font-size:.85rem}.alt{display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:8px 0;cursor:pointer;font:inherit}
+.alt:hover{border-color:var(--sage)}
+.alt.marcada{border-color:var(--teal2);background:var(--surface2);box-shadow:inset 0 0 0 1px var(--teal2)}
 .alt.riscada{opacity:.45;text-decoration:line-through}
-.alt.certa{border-color:#1e7d32;background:#e6f4ea}.alt.errada{border-color:#b3261e;background:#fdecea}
-button.acao{background:#1565c0;color:#fff;border:0;border-radius:9px;padding:11px 18px;cursor:pointer;font:inherit;margin:4px}
-button.sec{background:#eef1f4;color:#17202a}
-.conf button{border:1px solid #ccd3db;background:#fff;border-radius:20px;padding:4px 12px;cursor:pointer;margin-right:6px}
-.conf button.on{background:#17202a;color:#fff}
-#timer{font-size:1.3rem;font-weight:700} input{width:100%;padding:10px;border:1px solid #ccd3db;border-radius:8px;box-sizing:border-box}
-small{color:#5b6b7a} .ok{color:#1e7d32}.erro{color:#b3261e}
+.alt.certa{border-color:var(--ok);background:var(--surface2)}.alt.errada{border-color:var(--danger);background:var(--amber-soft)}
+button.acao{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;font:inherit;margin:4px}
+@media(prefers-color-scheme:dark){button.acao{color:#0b1d21}}
+button.sec{background:var(--surface2);color:var(--ink)}
+.conf button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;padding:4px 12px;cursor:pointer;margin-right:6px}
+.conf button.on{background:var(--amber);color:#fff;border-color:var(--amber)}
+#timer{font-size:1.3rem;font-weight:700;color:var(--teal)} input{width:100%;padding:12px;border:2px solid var(--amber);border-radius:12px;box-sizing:border-box;background:var(--surface);color:var(--ink);font:inherit}
+small{color:var(--muted)} .ok{color:var(--ok)}.erro{color:var(--danger)}
+.config{border:2px solid var(--amber);background:var(--amber-soft)}
+.config h2{margin-top:0;color:var(--amber)}
 </style></head><body>
 <h1>Simulado inaugural — Direito Tributário</h1>
 <p class="fonte">RFB 2023 · Auditor-Fiscal · tarde · Tipo 1 Branca · questões 25–34 · gabarito definitivo FGV</p>
+<div class="card config">
+<h2>🔑 Primeiro passo (uma vez só): cole seu token aqui</h2>
+<p>É este campo aqui embaixo. Cole o token do GitHub que você gerou para o repositório privado <b>alnroberto/simulados-fgv</b> e pronto — não precisa apertar mais nada agora. Ele fica salvo só neste navegador, nunca no código do site. Quando você finalizar o simulado, o resultado é enviado sozinho para o Muse registrar seus erros e agendar as revisões.</p>
+<input id="token" type="password" placeholder="👉 Cole o token do GitHub aqui" autocomplete="off">
+<p><small>Sem token o simulado funciona igual; só o envio automático não acontece, e aí você usa o botão “Copiar código de resultado” no fim.</small></p>
+</div>
 <p>Um clique marca a alternativa. Dois cliques riscam (dois de novo desriscam). Marque também sua confiança: Certeza, Dúvida ou Chute.</p>
 <p><span id="timer">30:00</span> <button class="acao sec" id="pausa">Pausar</button></p>
 <div id="qs"></div>
 <div class="card">
 <h2>Finalizar e enviar</h2>
-<p><small>Envio automático: cole uma vez o token do GitHub limitado ao repositório privado <b>alnroberto/simulados-fgv</b> (Contents: leitura e escrita). Ele fica salvo só neste navegador, nunca no código do site. Ao finalizar, o resultado vai como arquivo JSON para a pasta <b>resultados/</b> desse repositório.</small></p>
-<input id="token" type="password" placeholder="Token do GitHub (cola uma vez neste computador)" autocomplete="off">
+<p><small>O token vai no campo amarelo lá no topo da página, uma vez só. Ao finalizar, o resultado é enviado automaticamente para o repositório privado.</small></p>
 <p><button class="acao" id="finalizar">Finalizar, corrigir e enviar resultado</button>
 <button class="acao sec" id="copiar">Copiar código de resultado</button></p>
 <p id="status"></p><div id="resultado"></div>
