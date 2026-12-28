@@ -47,9 +47,9 @@ footer button{background:none;border:0;color:var(--muted);cursor:pointer;font:in
 <section id="v-inicio" class="view on">
  <div class="hero"><h1>Estudou? Agora prova.</h1>
  <p>Questões reais de provas fiscais da FGV, escolhidas a partir da sua meta — com fonte em cada uma e os erros voltando em +7 e +21 dias.</p>
- <div class="stats"><div class="stat"><b>12</b><small>provas fiscais FGV</small></div>
- <div class="stat"><b>31</b><small>PDFs no banco</small></div>
- <div class="stat"><b>27,4%</b><small>do edital já visto</small></div>
+ <div class="stats"><div class="stat"><b id="st-concursos">19</b><small>concursos no banco</small></div>
+ <div class="stat"><b id="st-pdfs">44</b><small>PDFs no banco</small></div>
+ <div class="stat"><b id="st-cobertura">27,4%</b><small>do edital já visto</small></div>
  <div class="stat"><b>+7/+21</b><small>revisão dos erros</small></div></div></div>
  <div class="grid">
   <button class="modo" data-modo="dia"><span class="ico">☀️</span><b>Simulado do dia</b><small>10 questões dos blocos que você estudou hoje.</small><span class="cta">Gerar →</span></button>
@@ -182,4 +182,13 @@ document.getElementById('finalizar').onclick=async()=>{rodando=false;const r=mon
  try{await putGitHub('resultados/'+r.finalizadoEm.replace(/[:.]/g,'-')+'-'+SIM.id+'.json',r,'Resultado de simulado '+SIM.id);
   s.innerHTML='<span class="ok">Resultado enviado automaticamente. ✅</span>'}
  catch(e){s.innerHTML='<span class="erro">Envio automático não foi ('+e.message+'). Volta ao simulado e usa Copiar código de resultado.</span>'}};
-</script></body></html>
+</script><script>
+// Números do topo vêm de dados.json (gerado do banco por gerar-dados.sh).
+// Se a leitura falhar, ficam os valores embutidos acima.
+fetch('dados.json').then(r=>r.json()).then(d=>{
+ if(d.concursos)document.getElementById('st-concursos').textContent=d.concursos;
+ if(d.pdfs)document.getElementById('st-pdfs').textContent=d.pdfs;
+ if(d.cobertura)document.getElementById('st-cobertura').textContent=d.cobertura;
+}).catch(()=>{});
+</script>
+</body></html>
