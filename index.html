@@ -68,11 +68,11 @@ footer button{background:none;border:0;color:var(--muted);cursor:pointer;font:in
  </div>
  <div class="card tend" id="tendencia">
   <h2>📈 Tendência — acertos × erros</h2>
-  <div class="legenda"><span><i style="background:var(--ok)"></i>acertos %</span><span><i style="background:var(--danger)"></i>erros %</span><span id="tend-n"></span></div>
+  <div class="legenda"><span><i style="background:var(--ok)"></i>acertos %</span><span><i style="background:var(--danger)"></i>erros %</span><span id="tend-n"></span><span id="dados-selo"></span></div>
   <div id="tend-grafico"><p class="vazio">Carregando a série…</p></div>
   <p><small id="tend-nota"></small></p>
  </div>
- <p style="text-align:center"><button class="acao sec" id="ir-disponivel">▶ Fazer agora: Tributário RFB 2023 (10 questões validadas)</button></p>
+ <p style="text-align:center" id="atalho-disponivel"><button class="acao sec" id="ir-disponivel">▶ Fazer agora: Tributário RFB 2023 (10 questões validadas)</button></p>
 </section>
 
 <section id="v-gerar" class="view">
@@ -188,6 +188,9 @@ function montar(){const respostas=Q.map(q=>({questao:q.n,tema:q.tema,pagina:q.p,
 document.getElementById('copiar').onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(montar()));
  document.getElementById('status').textContent='Código de resultado copiado. Cola no WhatsApp do Muse.'};
 document.getElementById('finalizar').onclick=async()=>{rodando=false;const r=montar();
+ try{const c=JSON.parse(localStorage.getItem('fiscaliza_concluidos')||'[]');
+  if(!c.includes(SIM.id)){c.push(SIM.id);localStorage.setItem('fiscaliza_concluidos',JSON.stringify(c))}}catch(e){}
+ aplicarConcluidos([SIM.id]);
  Q.forEach(q=>{const d=document.getElementById('q'+q.n);
   d.querySelectorAll('.alt').forEach((b,i)=>{if(letras[i]===q.g)b.classList.add('certa');
    else if(letras[i]===estado[q.n].marcada)b.classList.add('errada')})});
@@ -242,11 +245,27 @@ function desenharTendencia(serie){
   'Novos resultados entram na série ao serem registrados.';
 }
 desenharTendencia(TEND_FALLBACK);
-fetch('dados.json').then(r=>r.json()).then(d=>{
+// Simulado concluído sai da tela inicial: vale o registro publicado
+// (dados.json -> concluidos) e a marca local deste navegador ao finalizar.
+// Ele continua acessível pela revisão/histórico, não como pendente.
+const CONCLUIDOS_FALLBACK=["tributario-rfb-2023-tarde-q25-34"];
+function aplicarConcluidos(lista){
+ const locais=(()=>{try{return JSON.parse(localStorage.getItem('fiscaliza_concluidos')||'[]')}catch(e){return[]}})();
+ const todos=new Set([...(lista||[]),...locais]);
+ if(todos.has(SIM.id)){const a=document.getElementById('atalho-disponivel');if(a)a.style.display='none'}
+}
+aplicarConcluidos(CONCLUIDOS_FALLBACK);
+// Cache-busting: sem isto, navegador/proxy servia o dados.json antigo e
+// a série velha sobrescrevia o fallback novo (foi o que aconteceu em 28/12).
+fetch('dados.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
  if(d.concursos)document.getElementById('st-concursos').textContent=d.concursos;
  if(d.pdfs)document.getElementById('st-pdfs').textContent=d.pdfs;
  if(d.cobertura)document.getElementById('st-cobertura').textContent=d.cobertura;
  if(Array.isArray(d.tendencia)&&d.tendencia.length)desenharTendencia(d.tendencia);
+ if(Array.isArray(d.concluidos))aplicarConcluidos(d.concluidos);
+ if(d.atualizado){const dt=new Date(d.atualizado);
+  document.getElementById('dados-selo').textContent='dados de '+
+   dt.toLocaleDateString('pt-BR')+' às '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 }).catch(()=>{});
 </script>
 </body></html>
