@@ -32,6 +32,10 @@ button.sec{background:var(--surface2);color:var(--ink)}
 .alt.riscada{opacity:.45;text-decoration:line-through}.alt.certa{border-color:var(--ok);background:var(--surface2)}.alt.errada{border-color:var(--danger);background:var(--amber-soft)}
 .conf button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;padding:4px 12px;cursor:pointer;margin-right:6px}
 .conf button.on{background:var(--amber);color:#fff;border-color:var(--amber)}
+.correcao{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.gabarito-oficial{font-weight:700;color:var(--ok);margin:0 0 8px}
+.macete{background:var(--amber-soft);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:12px;padding:12px 14px;margin-top:8px}
+.macete b{color:var(--amber)}.macete p{margin:5px 0}.macete small{display:block;margin-top:7px}
 #timer{font-size:1.3rem;font-weight:700;color:var(--teal)}
 .tarefa{display:flex;gap:9px;align-items:flex-start;padding:8px;border-bottom:1px solid var(--line)}
 .tag{font-size:.75rem;background:var(--amber-soft);color:var(--amber);border-radius:20px;padding:2px 8px;white-space:nowrap}
@@ -163,6 +167,21 @@ const Q=[
 {n:33,p:10,tema:"Classificação de créditos tributários na falência",g:"C",e:"A sociedade empresária Delta Ltda. teve sua falência decretada judicialmente. Ao realizar, por ser necessária, a classificação dos créditos na falência, para definir sua ordem de preferência de pagamento, foi constatado que havia a serem pagos: I. créditos tributários anteriores ao início do curso do processo de falência; II. crédito decorrente de acidente de trabalho no valor de 200 salários-mínimos; III. créditos com garantia real, no limite do valor do bem gravado; IV. multas tributárias. Assinale a opção que indica a devida ordem de pagamento de tais créditos, partindo do crédito de maior preferência para o de menor preferência.",a:["I – IV – II – III","I – III – II – IV","II – III – I – IV","III – II – I – IV","II – I – IV – III"]},
 {n:34,p:10,tema:"Medida cautelar fiscal (Lei 8.397/1992)",g:"B",e:"Acerca da medida cautelar fiscal e à luz da Lei nº 8.397/1992, analise as afirmativas a seguir e assinale (V) para a verdadeira e (F) para a falsa. ( ) Na decretação da medida cautelar fiscal contra pessoa jurídica, a indisponibilidade sobre os bens próprios desta recairá somente sobre os bens do ativo permanente. ( ) A medida cautelar fiscal decretada poderá ser substituída, a qualquer tempo, pela prestação de seguro garantia, ouvida necessariamente a Fazenda Pública sobre o pedido de substituição. ( ) O indeferimento da medida cautelar fiscal obsta a que a Fazenda Pública intente a execução judicial da Dívida Ativa. As afirmativas são, respectivamente,",a:["V, V e V.","V, V e F.","F, V e V.","F, F e V.","F, F e F."]}
 ];
+// Macetes resumidos dos comentários mais votados aproveitáveis do TEC
+// (rodada de 28/12/2026). Só são inseridos no DOM ao finalizar: antes disso
+// não aparecem na tela da prova. Comentário de usuário nunca é gabarito.
+const MACETES_TEC={
+25:{votos:671,texto:"Separe imunidade de isenção: a imunidade recíproca alcança impostos, não taxas. Por isso a taxa de coleta pode ser cobrada da União proprietária; atividade em regime de concorrência também afasta a proteção pretendida pela empresa pública."},
+26:{votos:233,texto:"Prazo de pagamento não é criação nem majoração de tributo. Pela Súmula Vinculante 50, norma que só altera o prazo de recolhimento não se submete à anterioridade; o decreto pode produzir efeito imediato."},
+27:{votos:595,texto:"Parafiscalidade é destinação específica a entidade que exerce função típica de Estado, com capacidade tributária ativa delegada. Não confunda com taxa nem com imposto sem destinação; a lei fixa o teto e o conselho fixa a anuidade dentro dele."},
+28:{votos:97,texto:"Para ITR × IPTU, olhe localização e destinação: uso rural comprovado pode atrair ITR mesmo em área urbana. O foreiro é tratado como possuidor/contribuinte, e a fiscalização obstruída pode requisitar auxílio da guarda municipal."},
+29:{votos:361,texto:"Parcelamento suspende a exigibilidade; não exclui nem extingue o crédito. Juros continuam em regra, salvo lei específica em contrário — é justamente essa exceção que torna a alternativa A correta."},
+30:{votos:646,texto:"Pagou algo, ainda que a menor, em lançamento por homologação: decadência de 5 anos do fato gerador (CTN, art. 150, § 4º). Não pagou nada: regra do art. 173, I. Não troque decadência por prescrição."},
+31:{votos:42,texto:"A questão pede a incorreta. Na apropriação indébita tributária, a pegadinha é trocar responsável/sujeito passivo que descontou ou cobrou o valor por “contribuinte”; essa troca torna a alternativa C incorreta."},
+32:{votos:71,texto:"Escolheu a via judicial, renuncia à administrativa: o ingresso da ação anulatória extingue o processo administrativo, em vez de as duas vias correrem até a primeira decisão definitiva."},
+33:{votos:601,texto:"Na falência, o crédito tributário tem preferência, mas fica atrás do crédito de acidente de trabalho e da garantia real até o valor do bem. Multa tributária não acompanha o principal: vai subordinada, no fim da ordem pedida."},
+34:{votos:69,texto:"Cautelar fiscal é medida assecuratória, não execução nem penhora: indisponibilidade da pessoa jurídica só sobre o ativo permanente, substituição por seguro garantia ouvida a Fazenda, e o indeferimento não obsta a execução. Sequência: V, V, F."}
+};
 const letras="ABCDE",estado={};let restante=1800,rodando=true,inicio=Date.now();
 const qs=document.getElementById('qs');
 Q.forEach(q=>{estado[q.n]={marcada:null,riscadas:[],confianca:null};
@@ -193,9 +212,22 @@ document.getElementById('finalizar').onclick=async()=>{rodando=false;const r=mon
  aplicarConcluidos([SIM.id]);
  Q.forEach(q=>{const d=document.getElementById('q'+q.n);
   d.querySelectorAll('.alt').forEach((b,i)=>{if(letras[i]===q.g)b.classList.add('certa');
-   else if(letras[i]===estado[q.n].marcada)b.classList.add('errada')})});
+   else if(letras[i]===estado[q.n].marcada)b.classList.add('errada')});
+  if(!d.querySelector('.correcao')){
+   const correcao=document.createElement('div');correcao.className='correcao';
+   const gabarito=document.createElement('p');gabarito.className='gabarito-oficial';
+   gabarito.textContent='Gabarito oficial: '+q.g;correcao.appendChild(gabarito);
+   const macete=MACETES_TEC[q.n];
+   if(macete){const bloco=document.createElement('div');bloco.className='macete';
+    const titulo=document.createElement('b');
+    titulo.textContent='Macete do TEC · comentário aproveitável com '+macete.votos+' votos';
+    const texto=document.createElement('p');texto.textContent=macete.texto;
+    const aviso=document.createElement('small');
+    aviso.textContent='Resumo próprio de comentário de usuário do TEC; não é gabarito oficial.';
+    bloco.append(titulo,texto,aviso);correcao.appendChild(bloco)}
+   d.appendChild(correcao)}});
  document.getElementById('score').textContent=r.acertos+'/'+r.total;
- document.getElementById('resultado-txt').textContent='Gabarito oficial em verde na correção. Erros voltam em +7 e +21 dias.';
+ document.getElementById('resultado-txt').textContent='Gabarito oficial em verde e macete do TEC em cada questão na correção. Erros voltam em +7 e +21 dias.';
  ir('v-resultado');const s=document.getElementById('status2');s.textContent='Enviando resultado…';
  try{await putGitHub('resultados/'+r.finalizadoEm.replace(/[:.]/g,'-')+'-'+SIM.id+'.json',r,'Resultado de simulado '+SIM.id);
   s.innerHTML='<span class="ok">Resultado enviado automaticamente. ✅</span>'}
