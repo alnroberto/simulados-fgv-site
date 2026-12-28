@@ -40,6 +40,15 @@ input[type=password]{width:100%;padding:12px;border:1px solid var(--line);border
 footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:36px}
 footer button{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;text-decoration:underline}
 .score{font-size:2.4rem;font-weight:800;color:var(--teal);text-align:center}
+.tend h2{margin:0 0 2px;font-size:1.15rem}.tend .legenda{display:flex;gap:16px;flex-wrap:wrap;font-size:.88rem;color:var(--muted);margin:6px 0 2px}
+.tend .legenda i{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tend svg{width:100%;height:auto;display:block}
+.tend .grade{stroke:var(--line);stroke-width:1}.tend .eixo{fill:var(--muted);font-size:11px}
+.tend .rotulo{fill:var(--ink);font-size:11px;font-weight:600}.tend .denom{fill:var(--muted);font-size:10px}
+.tend .linha-ac{fill:none;stroke:var(--ok);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.tend .linha-er{fill:none;stroke:var(--danger);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.tend .pt-ac{fill:var(--ok)}.tend .pt-er{fill:var(--danger)}
+.tend .vazio{color:var(--muted);text-align:center;padding:18px 6px}
 </style></head><body>
 <header><div><div class="logo">Fiscal<span>iza</span></div><p class="tagline">Simulados FGV do que você estudou · revisão espaçada dos erros</p></div>
 <span class="pill">Meta 12 · pós-edital</span></header>
@@ -56,6 +65,12 @@ footer button{background:none;border:0;color:var(--muted);cursor:pointer;font:in
   <button class="modo" data-modo="semana"><span class="ico">🗓️</span><b>Simulado da semana</b><small>30 questões, proporcionais ao que você estudou na semana.</small><span class="cta">Gerar →</span></button>
   <button class="modo" data-modo="bloco"><span class="ico">🧱</span><b>Bloco concluído</b><small>Fechou um bloco? 10 questões só dele, na hora.</small><span class="cta">Gerar →</span></button>
   <button class="modo" data-modo="revisao"><span class="ico">🔁</span><b>Revisão de erros</b><small>Os erros que vencem hoje voltam — sem repetir o resto.</small><span class="cta">Revisar →</span></button>
+ </div>
+ <div class="card tend" id="tendencia">
+  <h2>📈 Tendência — acertos × erros</h2>
+  <div class="legenda"><span><i style="background:var(--ok)"></i>acertos %</span><span><i style="background:var(--danger)"></i>erros %</span><span id="tend-n"></span></div>
+  <div id="tend-grafico"><p class="vazio">Carregando a série…</p></div>
+  <p><small id="tend-nota"></small></p>
  </div>
  <p style="text-align:center"><button class="acao sec" id="ir-disponivel">▶ Fazer agora: Tributário RFB 2023 (10 questões validadas)</button></p>
 </section>
@@ -183,12 +198,54 @@ document.getElementById('finalizar').onclick=async()=>{rodando=false;const r=mon
   s.innerHTML='<span class="ok">Resultado enviado automaticamente. ✅</span>'}
  catch(e){s.innerHTML='<span class="erro">Envio automático não foi ('+e.message+'). Volta ao simulado e usa Copiar código de resultado.</span>'}};
 </script><script>
-// Números do topo vêm de dados.json (gerado do banco por gerar-dados.sh).
-// Se a leitura falhar, ficam os valores embutidos acima.
+// Números do topo e série de tendência vêm de dados.json, gerado por
+// gerar-dados.sh a partir do banco e de resultados-registrados.json.
+// Se a leitura falhar, ficam os valores embutidos (fallback abaixo).
+const TEND_FALLBACK=[
+ {rotulo:"RLM",origem:"Meta 11, tarefa 1",acertos:13,total:30,percentual:43.3},
+ {rotulo:"Português",origem:"Meta 11, tarefa 2",acertos:18,total:30,percentual:60},
+ {rotulo:"Constitucional",origem:"Meta 11, tarefa 4",acertos:null,total:null,percentual:41},
+ {rotulo:"Contabilidade",origem:"Meta 11, tarefa 6",acertos:null,total:null,percentual:50},
+ {rotulo:"Tributário",origem:"Meta 11, tarefa 7",acertos:null,total:null,percentual:30},
+ {rotulo:"Administrativo",origem:"Meta 11, tarefa 8",acertos:null,total:null,percentual:45}];
+function pctBR(v){return v.toFixed(1).replace('.',',').replace(',0','')+'%'}
+function desenharTendencia(serie){
+ const box=document.getElementById('tend-grafico'),nota=document.getElementById('tend-nota');
+ const pts=(serie||[]).filter(p=>typeof p.percentual==='number');
+ document.getElementById('tend-n').textContent=pts.length?pts.length+' simulado(s) registrado(s)':'';
+ if(pts.length<2){
+  box.innerHTML='<p class="vazio">Ainda não há simulados suficientes para uma tendência'+
+   (pts.length?' — 1 registrado: '+pts[0].rotulo+' '+pctBR(pts[0].percentual)+' de acertos':'')+
+   '. O gráfico nasce com o segundo resultado registrado; nenhum ponto é estimado.</p>';
+  nota.textContent='';return}
+ const W=660,H=270,ml=38,mr=14,mt=16,mb=52,iw=W-ml-mr,ih=H-mt-mb;
+ const x=i=>ml+(pts.length===1?iw/2:iw*i/(pts.length-1)),y=v=>mt+ih*(1-v/100);
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gráfico de tendência de acertos e erros por simulado">';
+ [0,50,100].forEach(v=>{s+='<line class="grade" x1="'+ml+'" x2="'+(W-mr)+'" y1="'+y(v)+'" y2="'+y(v)+'"/>'+
+  '<text class="eixo" x="'+(ml-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'%</text>'});
+ const linha=(f,cls)=>'<polyline class="'+cls+'" points="'+pts.map((p,i)=>x(i)+','+y(f(p))).join(' ')+'"/>';
+ s+=linha(p=>100-p.percentual,'linha-er')+linha(p=>p.percentual,'linha-ac');
+ pts.forEach((p,i)=>{
+  const denom=(p.acertos!=null&&p.total)?p.acertos+'/'+p.total:'s/ denominador';
+  const titulo=p.rotulo+(p.origem?' ('+p.origem+')':'')+': '+pctBR(p.percentual)+' acertos, '+
+   pctBR(100-p.percentual)+' erros'+((p.acertos!=null&&p.total)?' — '+p.acertos+' de '+p.total+' questões':' — denominador não informado');
+  s+='<circle class="pt-ac" cx="'+x(i)+'" cy="'+y(p.percentual)+'" r="4.5"><title>'+titulo+'</title></circle>';
+  s+='<circle class="pt-er" cx="'+x(i)+'" cy="'+y(100-p.percentual)+'" r="4.5"><title>'+titulo+'</title></circle>';
+  s+='<text class="rotulo" x="'+x(i)+'" y="'+(H-mb+20)+'" text-anchor="middle">'+p.rotulo+'</text>';
+  s+='<text class="denom" x="'+x(i)+'" y="'+(H-mb+36)+'" text-anchor="middle">'+denom+'</text>'});
+ s+='</svg>';box.innerHTML=s;
+ const media=pts.reduce((a,p)=>a+p.percentual,0)/pts.length;
+ nota.textContent='Cada ponto é um simulado registrado ('+pts.length+' no total), na ordem em que foram feitos. '+
+  'Média simples de acertos: '+pctBR(media)+' sobre '+pts.length+' simulados. '+
+  'Denominador de questões visível sob cada rótulo; "s/ denominador" = percentual registrado sem total de questões, nunca estimado. '+
+  'Novos resultados entram na série ao serem registrados.';
+}
+desenharTendencia(TEND_FALLBACK);
 fetch('dados.json').then(r=>r.json()).then(d=>{
  if(d.concursos)document.getElementById('st-concursos').textContent=d.concursos;
  if(d.pdfs)document.getElementById('st-pdfs').textContent=d.pdfs;
  if(d.cobertura)document.getElementById('st-cobertura').textContent=d.cobertura;
+ if(Array.isArray(d.tendencia)&&d.tendencia.length)desenharTendencia(d.tendencia);
 }).catch(()=>{});
 </script>
 </body></html>
