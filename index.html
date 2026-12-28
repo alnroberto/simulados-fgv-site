@@ -1,77 +1,108 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulados FGV — gerar pela meta</title>
+<title>Fiscaliza — simulados FGV com revisão espaçada</title>
+<meta name="description" content="Questões reais de provas fiscais da FGV, geradas a partir do que você estudou, com revisão espaçada dos erros.">
 <style>
-/* Paleta do Terapia Verdade */
-:root{--bg:#eef2ec;--surface:#ffffff;--surface2:#e3ece2;--ink:#14313a;--muted:#506975;--teal:#0e4a52;--teal2:#17707c;--amber:#9c520d;--amber-soft:#f7e3cd;--sage:#7fa08a;--line:#cfdcd2;--danger:#b3402e;--ok:#2e7d5b;--shadow:0 10px 30px rgba(14,58,66,.12);--radius:18px}
+:root{--bg:#eef2ec;--surface:#fff;--surface2:#e3ece2;--ink:#14313a;--muted:#506975;--teal:#0e4a52;--teal2:#17707c;--amber:#9c520d;--amber-soft:#f7e3cd;--sage:#7fa08a;--line:#cfdcd2;--danger:#b3402e;--ok:#2e7d5b;--shadow:0 10px 30px rgba(14,58,66,.12);--radius:18px}
 @media(prefers-color-scheme:dark){:root{--bg:#0b1d21;--surface:#122a2f;--surface2:#18363c;--ink:#e8f0ea;--muted:#a7bfb6;--teal:#7fc4c9;--teal2:#5aa7b1;--amber:#eda356;--amber-soft:#3d2c1a;--sage:#8fb59c;--line:#27484e;--danger:#e08a76;--ok:#7fc79e;--shadow:0 10px 30px rgba(0,0,0,.35)}}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:860px;margin:0 auto;padding:16px;line-height:1.55;color:var(--ink);background:var(--bg)}
-h1{font-size:1.4rem;color:var(--teal)} .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:14px 0}
-.fonte{color:var(--muted);font-size:.85rem}.alt{display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:8px 0;cursor:pointer;font:inherit}
-.alt:hover{border-color:var(--sage)}
-.alt.marcada{border-color:var(--teal2);background:var(--surface2);box-shadow:inset 0 0 0 1px var(--teal2)}
-.alt.riscada{opacity:.45;text-decoration:line-through}
-.alt.certa{border-color:var(--ok);background:var(--surface2)}.alt.errada{border-color:var(--danger);background:var(--amber-soft)}
-button.acao{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;font:inherit;margin:4px}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:920px;margin:0 auto;padding:20px 16px 40px;line-height:1.55;color:var(--ink);background:var(--bg)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:1.7rem;font-weight:800;color:var(--teal);letter-spacing:-.02em}.logo span{color:var(--amber)}
+.tagline{color:var(--muted);margin:2px 0 0}
+.pill{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem;color:var(--teal);font-weight:600}
+.hero{text-align:center;padding:38px 18px 10px}.hero h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.15;color:var(--teal);margin:0 0 10px}
+.hero p{color:var(--muted);max-width:620px;margin:0 auto;font-size:1.05rem}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 18px;box-shadow:var(--shadow);text-align:center}
+.stat b{display:block;font-size:1.25rem;color:var(--teal)}.stat small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.modo{text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:22px;cursor:pointer;font:inherit;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+.modo:hover{transform:translateY(-2px);border-color:var(--teal2)}
+.modo .ico{font-size:1.7rem}.modo b{display:block;font-size:1.15rem;color:var(--teal);margin:8px 0 4px}.modo small{color:var(--muted);font-size:.92rem}
+.modo .cta{display:inline-block;margin-top:14px;color:var(--amber);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:14px 0}
+h2{color:var(--teal)} .fonte{color:var(--muted);font-size:.85rem} small{color:var(--muted)}
+button.acao{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;font:inherit;font-weight:600;margin:4px}
 @media(prefers-color-scheme:dark){button.acao{color:#0b1d21}}
 button.sec{background:var(--surface2);color:var(--ink)}
+.voltar{background:none;border:0;color:var(--teal2);cursor:pointer;font:inherit;font-weight:600;padding:0}
+.alt{display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:8px 0;cursor:pointer;font:inherit}
+.alt:hover{border-color:var(--sage)}.alt.marcada{border-color:var(--teal2);background:var(--surface2);box-shadow:inset 0 0 0 1px var(--teal2)}
+.alt.riscada{opacity:.45;text-decoration:line-through}.alt.certa{border-color:var(--ok);background:var(--surface2)}.alt.errada{border-color:var(--danger);background:var(--amber-soft)}
 .conf button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;padding:4px 12px;cursor:pointer;margin-right:6px}
 .conf button.on{background:var(--amber);color:#fff;border-color:var(--amber)}
-#timer{font-size:1.3rem;font-weight:700;color:var(--teal)} input{width:100%;padding:12px;border:2px solid var(--amber);border-radius:12px;box-sizing:border-box;background:var(--surface);color:var(--ink);font:inherit}
-small{color:var(--muted)} .ok{color:var(--ok)}.erro{color:var(--danger)}
-.config{border:2px solid var(--amber);background:var(--amber-soft)}
-.config h2{margin-top:0;color:var(--amber)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
-.gerar{border:2px solid var(--teal2)} .gerar h2{color:var(--teal);margin-top:0}
-.modo{width:100%;text-align:left;background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:13px;cursor:pointer;font:inherit}
-.modo.on{border-color:var(--teal2);box-shadow:inset 0 0 0 1px var(--teal2)} .modo b{color:var(--teal)}
-.tarefa{display:flex;gap:9px;align-items:flex-start;padding:8px;border-bottom:1px solid var(--line)} .tarefa input{width:auto;margin-top:4px}
+#timer{font-size:1.3rem;font-weight:700;color:var(--teal)}
+.tarefa{display:flex;gap:9px;align-items:flex-start;padding:8px;border-bottom:1px solid var(--line)}
 .tag{font-size:.75rem;background:var(--amber-soft);color:var(--amber);border-radius:20px;padding:2px 8px;white-space:nowrap}
+input[type=password]{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
+.ok{color:var(--ok)}.erro{color:var(--danger)} .view{display:none}.view.on{display:block}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:36px}
+footer button{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;text-decoration:underline}
+.score{font-size:2.4rem;font-weight:800;color:var(--teal);text-align:center}
 </style></head><body>
-<h1>Simulados FGV — gerar pela sua meta</h1>
-<p class="fonte">Meta 12 · Meta 1 pós-edital LS · 23 tarefas · cobertura do edital 27,4% (66,0/241 folhas; 46✓/40◐/151○/4◆) · banco: 31 PDFs, 12 provas fiscais FGV</p>
-<div class="card gerar">
-<h2>🎯 Gerar simulado do que você estudou</h2>
-<p>Escolha o modo, marque as tarefas da Meta 12 que você estudou e gere. O pedido vai para o Muse montar só com questão real do banco, fonte em cada uma, cruzando os comentários bem votados do TEC quando houver — comentário nunca vira gabarito.</p>
-<div class="grid">
-<button class="modo on" data-modo="dia"><b>☀️ Simulado do dia</b><br><small>10 questões dos blocos estudados hoje</small></button>
-<button class="modo" data-modo="semana"><b>🗓️ Simulado da semana</b><br><small>30 questões, distribuição proporcional ao estudado</small></button>
-<button class="modo" data-modo="bloco"><b>🧱 Bloco concluído</b><br><small>10 questões só do bloco que você fechou</small></button>
-<button class="modo" data-modo="revisao"><b>🔁 Revisão de erros</b><br><small>Erros que voltam em +7/+21 dias, sem repetir o resto</small></button>
-</div>
-<p><b>Tarefas da Meta 12 estudadas</b> <small>(marque as do dia/semana; no modo bloco, marque uma)</small></p>
-<div id="tarefas"></div>
-<p><button class="acao" id="gerar">Gerar simulado</button>
-<button class="acao sec" id="copiar-pedido">Copiar pedido</button></p>
-<p id="gerar-status"></p>
-<p><small>Honestidade do banco hoje: questões já validadas e clicáveis aqui são as 10 de Direito Tributário RFB 2023 (abaixo). Para as outras matérias, o botão envia o pedido e o Muse extrai e valida do banco antes de publicar — nunca questão inventada, nunca gabarito sem fonte. Questão usada não repete em 21 dias, exceto erro em revisão.</small></p>
-</div>
-<h1>Simulado disponível agora — Direito Tributário</h1>
-<p class="fonte">RFB 2023 · Auditor-Fiscal · tarde · Tipo 1 Branca · questões 25–34 · gabarito definitivo FGV</p>
-<div class="card config">
-<h2>🔑 Primeiro passo (uma vez só): cole seu token aqui</h2>
-<p>É este campo aqui embaixo. Cole o token do GitHub que você gerou para o repositório privado <b>alnroberto/simulados-fgv</b> e pronto — não precisa apertar mais nada agora. Ele fica salvo só neste navegador, nunca no código do site. Quando você finalizar o simulado, o resultado é enviado sozinho para o Muse registrar seus erros e agendar as revisões.</p>
-<input id="token" type="password" placeholder="👉 Cole o token do GitHub aqui" autocomplete="off">
-<p><button class="acao" id="testar">Testar conexão</button></p>
-<p id="teste-status"><small>Quer conferir antes de responder? Cola o token e aperta “Testar conexão”: ele só lê o repositório privado, não envia resposta nenhuma de simulado.</small></p>
-<p><small>Sem token o simulado funciona igual; só o envio automático não acontece, e aí você usa o botão “Copiar código de resultado” no fim.</small></p>
-</div>
-<p>Um clique marca a alternativa. Dois cliques riscam (dois de novo desriscam). Marque também sua confiança: Certeza, Dúvida ou Chute.</p>
-<p><span id="timer">30:00</span> <button class="acao sec" id="pausa">Pausar</button></p>
-<div id="qs"></div>
-<div class="card">
-<h2>Finalizar e enviar</h2>
-<p><small>O token vai no campo amarelo lá no topo da página, uma vez só. Ao finalizar, o resultado é enviado automaticamente para o repositório privado.</small></p>
-<p><button class="acao" id="finalizar">Finalizar, corrigir e enviar resultado</button>
-<button class="acao sec" id="copiar">Copiar código de resultado</button></p>
-<p id="status"></p><div id="resultado"></div>
-</div>
-<script>
+<header><div><div class="logo">Fiscal<span>iza</span></div><p class="tagline">Simulados FGV do que você estudou · revisão espaçada dos erros</p></div>
+<span class="pill">Meta 12 · pós-edital</span></header>
 
+<section id="v-inicio" class="view on">
+ <div class="hero"><h1>Estudou? Agora prova.</h1>
+ <p>Questões reais de provas fiscais da FGV, escolhidas a partir da sua meta — com fonte em cada uma e os erros voltando em +7 e +21 dias.</p>
+ <div class="stats"><div class="stat"><b>12</b><small>provas fiscais FGV</small></div>
+ <div class="stat"><b>31</b><small>PDFs no banco</small></div>
+ <div class="stat"><b>27,4%</b><small>do edital já visto</small></div>
+ <div class="stat"><b>+7/+21</b><small>revisão dos erros</small></div></div></div>
+ <div class="grid">
+  <button class="modo" data-modo="dia"><span class="ico">☀️</span><b>Simulado do dia</b><small>10 questões dos blocos que você estudou hoje.</small><span class="cta">Gerar →</span></button>
+  <button class="modo" data-modo="semana"><span class="ico">🗓️</span><b>Simulado da semana</b><small>30 questões, proporcionais ao que você estudou na semana.</small><span class="cta">Gerar →</span></button>
+  <button class="modo" data-modo="bloco"><span class="ico">🧱</span><b>Bloco concluído</b><small>Fechou um bloco? 10 questões só dele, na hora.</small><span class="cta">Gerar →</span></button>
+  <button class="modo" data-modo="revisao"><span class="ico">🔁</span><b>Revisão de erros</b><small>Os erros que vencem hoje voltam — sem repetir o resto.</small><span class="cta">Revisar →</span></button>
+ </div>
+ <p style="text-align:center"><button class="acao sec" id="ir-disponivel">▶ Fazer agora: Tributário RFB 2023 (10 questões validadas)</button></p>
+</section>
+
+<section id="v-gerar" class="view">
+ <p><button class="voltar" data-ir="v-inicio">← Início</button></p>
+ <h2 id="gerar-titulo">Gerar simulado</h2>
+ <p>Marque as tarefas da Meta 12 que você estudou. O pedido é montado só com questão real do banco, fonte em cada uma, cruzando comentários bem votados do TEC quando houver — comentário nunca vira gabarito.</p>
+ <div class="card"><div id="tarefas"></div></div>
+ <p><button class="acao" id="gerar">Gerar simulado</button><button class="acao sec" id="copiar-pedido">Copiar pedido</button></p>
+ <p id="gerar-status"></p>
+ <p><small>Questões já validadas e clicáveis hoje: as 10 de Direito Tributário RFB 2023. Para as outras matérias, o botão envia o pedido e a extração/validação do banco acontece antes de publicar — nunca questão inventada. Questão usada não repete em 21 dias, exceto erro em revisão.</small></p>
+</section>
+
+<section id="v-simulado" class="view">
+ <p><button class="voltar" data-ir="v-inicio">← Início</button></p>
+ <h2>Direito Tributário — RFB 2023</h2>
+ <p class="fonte">Auditor-Fiscal · tarde · Tipo 1 Branca · questões 25–34 · gabarito definitivo FGV</p>
+ <p>Um clique marca. Dois cliques riscam (dois de novo desriscam). Marque sua confiança: Certeza, Dúvida ou Chute.</p>
+ <p><span id="timer">30:00</span> <button class="acao sec" id="pausa">Pausar</button></p>
+ <div id="qs"></div>
+ <div class="card"><h2>Finalizar</h2>
+ <p><button class="acao" id="finalizar">Finalizar e corrigir</button><button class="acao sec" id="copiar">Copiar código de resultado</button></p>
+ <p id="status"></p></div>
+</section>
+
+<section id="v-resultado" class="view">
+ <p><button class="voltar" data-ir="v-inicio">← Início</button></p>
+ <div class="card"><div class="score" id="score"></div><p id="resultado-txt" style="text-align:center"></p><p id="status2" style="text-align:center"></p>
+ <p style="text-align:center"><button class="acao" data-ir="v-simulado">Ver correção questão a questão</button></p></div>
+</section>
+
+<footer>Fiscaliza · questão real, fonte sempre · erro volta em +7/+21 dias<br>
+<button id="reconfig">reconfigurar envio automático</button>
+<div id="config" style="display:none;max-width:480px;margin:12px auto;text-align:left">
+<p><small>Token do GitHub (repositório privado de resultados), salvo só neste navegador:</small></p>
+<input id="token" type="password" placeholder="Cole o token aqui" autocomplete="off">
+<p><button class="acao sec" id="testar">Testar conexão</button></p><p id="teste-status"></p></div>
+</footer>
+<script>
+function ir(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+document.getElementById('ir-disponivel').onclick=()=>ir('v-simulado');
+document.getElementById('reconfig').onclick=()=>{const c=document.getElementById('config');c.style.display=c.style.display==='none'?'block':'none'};
 const TAREFAS=[[1,"RLM","Números, porcentagem e juros",7],[2,"Português","Interpretação de textos",9],[3,"Fluência em Dados","Conceitos e Análise de Dados",8],[4,"Constitucional","Direitos e Garantias, Sociais, Nacionalidade, Políticos",9],[5,"Tributário","Competência, limitações, conceito e espécies",10],[6,"Contabilidade","Balanço Patrimonial e DRE",9],[7,"Aduaneira","Jurisdição Aduaneira I",7],[8,"Administrativo","Licitações Lei 14.133/2021",8],[9,"Estatística","Estatística descritiva",7],[10,"Auditoria","Conceitos e procedimentos",10],[11,"Economia","Mercados competitivos",7],[12,"Contabilidade","DFC e DVA",9],[13,"Administração","Fundamentos e teorias",8],[14,"Auditoria","NBC TA e NBC PA",10],[15,"Previdenciário","Seguridade Social: conceitos e princípios",9],[16,"Leg. Tributária","IPI: princípios constitucionais",10],[17,"Comércio Internacional","Teorias I: Mercantilismo, Smith, Ricardo",9],[18,"Simulados","Simulado de Básicos TEC 60q",10],[19,"Aduaneira","Jurisdição Aduaneira II",7],[20,"Administração","Comportamento Organizacional",6],[21,"Previdenciário","Origem, INSS e RFB",9],[22,"Leg. Tributária","IPI: questões de fixação",10],[23,"Comércio Internacional","Teorias II: Heckscher-Ohlin e Novas",9]];
-let modo="dia";
-document.querySelectorAll(".modo").forEach(b=>b.onclick=()=>{modo=b.dataset.modo;document.querySelectorAll(".modo").forEach(x=>x.classList.toggle("on",x===b))});
+let modo="dia";const titulos={dia:"☀️ Simulado do dia — 10 questões",semana:"🗓️ Simulado da semana — 30 questões",bloco:"🧱 Bloco concluído — 10 questões",revisao:"🔁 Revisão de erros +7/+21"};
+document.querySelectorAll(".modo").forEach(b=>b.onclick=()=>{modo=b.dataset.modo;document.getElementById('gerar-titulo').textContent=titulos[modo];ir('v-gerar')});
 const divT=document.getElementById("tarefas");
 TAREFAS.forEach(t=>{const l=document.createElement("label");l.className="tarefa";
  l.innerHTML='<input type="checkbox" value="'+t[0]+'"><span><b>'+t[0]+'. '+t[1]+'</b> — '+t[2]+'</span><span class="tag">relevância '+t[3]+'</span>';divT.appendChild(l)});
@@ -80,25 +111,30 @@ function pedido(){const sel=[...divT.querySelectorAll("input:checked")].map(i=>T
   tarefas:sel.map(t=>({numero:t[0],disciplina:t[1],assunto:t[2],relevanciaLS:t[3]})),
   premissas:["questão real do banco FGV fiscal, fonte completa por questão","cruzar comentários bem votados do TEC, resumidos, nunca como gabarito","anti-repetição 21 dias exceto erro em revisão +7/+21","questão-chave = frequência do tema x peso x erro histórico"],
   pedidoEm:new Date().toISOString()}}
+const tok=document.getElementById('token');tok.value=localStorage.getItem('gh_token_simulados')||'';
+function token(){return tok.value.trim()||localStorage.getItem('gh_token_simulados')||''}
+async function putGitHub(nome,obj,msg){const t=token();if(!t)throw new Error('sem token configurado');
+ const corpo=btoa(unescape(encodeURIComponent(JSON.stringify(obj,null,2))));
+ const resp=await fetch("https://api.github.com/repos/alnroberto/simulados-fgv/contents/"+nome,
+  {method:"PUT",headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github+json","Content-Type":"application/json"},
+   body:JSON.stringify({message:msg,content:corpo})});
+ if(!resp.ok)throw new Error("GitHub respondeu "+resp.status);return nome}
 document.getElementById("copiar-pedido").onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(pedido(),null,2));
  document.getElementById("gerar-status").textContent="Pedido copiado. Cola no WhatsApp do Muse."};
 document.getElementById("gerar").onclick=async()=>{const st=document.getElementById("gerar-status");const pd=pedido();
  if(modo!=="revisao"&&!pd.tarefas.length){st.innerHTML='<span class="erro">Marca pelo menos uma tarefa estudada da Meta 12.</span>';return}
- if(modo==="bloco"&&pd.tarefas.length===1&&pd.tarefas[0].disciplina==="Tributário"){
-  st.innerHTML='<span class="ok">Bloco de Tributário já tem simulado validado aqui embaixo — rola a página e começa. 👇</span>';
-  document.getElementById("qs").scrollIntoView({behavior:"smooth"});return}
- const t=document.getElementById("token").value.trim();
- if(!t){st.innerHTML='<span class="erro">Cola o token no card amarelo abaixo para enviar o pedido, ou usa Copiar pedido.</span>';return}
- st.textContent="Enviando pedido para o Muse montar…";
- try{const nome="pedidos/"+pd.pedidoEm.replace(/[:.]/g,"-")+"-simulado-"+modo+".json";
-  const corpo=btoa(unescape(encodeURIComponent(JSON.stringify(pd,null,2))));
-  const resp=await fetch("https://api.github.com/repos/alnroberto/simulados-fgv/contents/"+nome,
-   {method:"PUT",headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github+json","Content-Type":"application/json"},
-    body:JSON.stringify({message:"Pedido de simulado "+modo+" Meta 12",content:corpo})});
-  if(!resp.ok)throw new Error("GitHub respondeu "+resp.status);
-  st.innerHTML='<span class="ok">✅ Pedido enviado ('+nome+'). O Muse monta do banco + TEC e publica aqui; te aviso no WhatsApp.</span>'}
+ if(modo==="bloco"&&pd.tarefas.length===1&&pd.tarefas[0].disciplina==="Tributário"){ir('v-simulado');return}
+ st.textContent="Enviando pedido…";
+ try{const nome=await putGitHub("pedidos/"+pd.pedidoEm.replace(/[:.]/g,"-")+"-simulado-"+modo+".json",pd,"Pedido de simulado "+modo+" Meta 12");
+  st.innerHTML='<span class="ok">✅ Pedido enviado. O simulado é montado do banco + TEC e publicado aqui; aviso no WhatsApp.</span>'}
  catch(e){st.innerHTML='<span class="erro">Não enviou ('+e.message+'). Usa Copiar pedido e cola no WhatsApp.</span>'}};
-
+document.getElementById('testar').onclick=async()=>{const s=document.getElementById('teste-status');const t=token();
+ if(!t){s.innerHTML='<span class="erro">Cola o token primeiro.</span>';return}
+ s.textContent='Testando…';
+ try{const resp=await fetch('https://api.github.com/repos/alnroberto/simulados-fgv',{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});
+  if(resp.ok){localStorage.setItem('gh_token_simulados',t);s.innerHTML='<span class="ok">✅ Conexão ok. Nenhuma resposta enviada.</span>'}
+  else s.innerHTML='<span class="erro">❌ GitHub respondeu '+resp.status+'. Confere o token e o escopo.</span>'}
+ catch(e){s.innerHTML='<span class="erro">❌ '+e.message+'</span>'}};
 const SIM={id:"tributario-rfb-2023-tarde-q25-34",titulo:"Direito Tributário — RFB 2023 tarde q.25-34"};
 const Q=[
 {n:25,p:8,tema:"Imunidade recíproca, IPTU e taxa em imóvel da União",g:"E",e:"Instituição financeira pública que atua em regime de livre concorrência, estruturada como empresa pública federal, foi surpreendida com a cobrança feita diretamente a ela, por parte do Município Alfa, de IPTU e de taxa de coleta domiciliar de lixo sobre imóvel de propriedade da União arrendado por tal empresa pública e onde se encontra sua sede nacional. Acerca desse cenário, assinale a afirmativa correta.",a:["O IPTU não poderia ser cobrado diretamente de tal empresa, em razão da imunidade tributária recíproca de que gozam as empresas públicas federais.","O IPTU não poderia ser cobrado diretamente de tal empresa, uma vez que a União, proprietária do imóvel, é ente federado que goza de imunidade tributária.","O IPTU poderia ser cobrado diretamente de tal empresa, desde que mediante previsão no contrato de arrendamento celebrado entre a União e a empresa pública federal.","A taxa de coleta de lixo domiciliar não poderia ser cobrada diretamente de tal empresa, por ser a União, proprietária do imóvel, ente federado que goza de imunidade tributária.","A taxa de coleta de lixo domiciliar poderia ser cobrada diretamente da União, proprietária do imóvel."]},
@@ -112,21 +148,18 @@ const Q=[
 {n:33,p:10,tema:"Classificação de créditos tributários na falência",g:"C",e:"A sociedade empresária Delta Ltda. teve sua falência decretada judicialmente. Ao realizar, por ser necessária, a classificação dos créditos na falência, para definir sua ordem de preferência de pagamento, foi constatado que havia a serem pagos: I. créditos tributários anteriores ao início do curso do processo de falência; II. crédito decorrente de acidente de trabalho no valor de 200 salários-mínimos; III. créditos com garantia real, no limite do valor do bem gravado; IV. multas tributárias. Assinale a opção que indica a devida ordem de pagamento de tais créditos, partindo do crédito de maior preferência para o de menor preferência.",a:["I – IV – II – III","I – III – II – IV","II – III – I – IV","III – II – I – IV","II – I – IV – III"]},
 {n:34,p:10,tema:"Medida cautelar fiscal (Lei 8.397/1992)",g:"B",e:"Acerca da medida cautelar fiscal e à luz da Lei nº 8.397/1992, analise as afirmativas a seguir e assinale (V) para a verdadeira e (F) para a falsa. ( ) Na decretação da medida cautelar fiscal contra pessoa jurídica, a indisponibilidade sobre os bens próprios desta recairá somente sobre os bens do ativo permanente. ( ) A medida cautelar fiscal decretada poderá ser substituída, a qualquer tempo, pela prestação de seguro garantia, ouvida necessariamente a Fazenda Pública sobre o pedido de substituição. ( ) O indeferimento da medida cautelar fiscal obsta a que a Fazenda Pública intente a execução judicial da Dívida Ativa. As afirmativas são, respectivamente,",a:["V, V e V.","V, V e F.","F, V e V.","F, F e V.","F, F e F."]}
 ];
-const letras="ABCDE", estado={}; let restante=1800, rodando=true, inicio=Date.now();
+const letras="ABCDE",estado={};let restante=1800,rodando=true,inicio=Date.now();
 const qs=document.getElementById('qs');
 Q.forEach(q=>{estado[q.n]={marcada:null,riscadas:[],confianca:null};
  const d=document.createElement('div');d.className='card';d.id='q'+q.n;
  d.innerHTML=`<p class="fonte">Questão ${q.n} · ${q.tema} · fonte: RFB 2023, Auditor-Fiscal, tarde, Tipo 1, p.${q.p} do caderno FGV</p><p>${q.e}</p>`;
- q.a.forEach((t,i)=>{const b=document.createElement('button');b.className='alt';b.textContent=letras[i]+') '+t;
-  let timer=null;
-  b.onclick=()=>{if(timer){clearTimeout(timer);timer=null;
-     const r=estado[q.n].riscadas, L=letras[i];
+ q.a.forEach((t,i)=>{const b=document.createElement('button');b.className='alt';b.textContent=letras[i]+') '+t;let timer=null;
+  b.onclick=()=>{if(timer){clearTimeout(timer);timer=null;const r=estado[q.n].riscadas,L=letras[i];
      if(r.includes(L)){estado[q.n].riscadas=r.filter(x=>x!==L);b.classList.remove('riscada')}
-     else{r.push(L);b.classList.add('riscada');if(estado[q.n].marcada===L){estado[q.n].marcada=null;b.classList.remove('marcada')}}
-    }else{timer=setTimeout(()=>{timer=null;
-     d.querySelectorAll('.alt').forEach(x=>x.classList.remove('marcada'));
+     else{r.push(L);b.classList.add('riscada');if(estado[q.n].marcada===L){estado[q.n].marcada=null;b.classList.remove('marcada')}}}
+    else{timer=setTimeout(()=>{timer=null;d.querySelectorAll('.alt').forEach(x=>x.classList.remove('marcada'));
      estado[q.n].marcada=letras[i];b.classList.add('marcada');b.classList.remove('riscada');
-     estado[q.n].riscadas=estado[q.n].riscadas.filter(x=>x!==letras[i]);},260)}};
+     estado[q.n].riscadas=estado[q.n].riscadas.filter(x=>x!==letras[i])},260)}};
   d.appendChild(b)});
  const c=document.createElement('p');c.className='conf';c.innerHTML='<small>Confiança: </small>';
  ['Certeza','Dúvida','Chute'].forEach(v=>{const b=document.createElement('button');b.textContent=v;
@@ -135,36 +168,18 @@ Q.forEach(q=>{estado[q.n]={marcada:null,riscadas:[],confianca:null};
 setInterval(()=>{if(rodando&&restante>0)restante--;
  document.getElementById('timer').textContent=String(Math.floor(restante/60)).padStart(2,'0')+':'+String(restante%60).padStart(2,'0')},1000);
 document.getElementById('pausa').onclick=e=>{rodando=!rodando;e.target.textContent=rodando?'Pausar':'Retomar'};
-const tok=document.getElementById('token');tok.value=localStorage.getItem('gh_token_simulados')||'';
-document.getElementById('testar').onclick=async()=>{const s=document.getElementById('teste-status');const t=tok.value.trim();
- if(!t){s.innerHTML='<span class="erro">Cola o token no campo acima primeiro, depois aperta testar.</span>';return}
- s.textContent='Testando conexão com o GitHub…';
- try{const resp=await fetch('https://api.github.com/repos/alnroberto/simulados-fgv',
-   {headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});
-  if(resp.ok){localStorage.setItem('gh_token_simulados',t);
-   s.innerHTML='<span class="ok">✅ Conexão ok! O token alcança o repositório privado alnroberto/simulados-fgv. Nenhuma resposta foi enviada — pode fazer o simulado tranquilo.</span>'}
-  else if(resp.status===401){s.innerHTML='<span class="erro">❌ Token recusado (401). Confere se colou inteiro, sem espaços, com o botão de copiar do GitHub.</span>'}
-  else if(resp.status===403||resp.status===404){s.innerHTML='<span class="erro">❌ Token válido, mas sem acesso a este repositório ('+resp.status+'). Confere se ele foi gerado só para alnroberto/simulados-fgv, com Contents leitura/escrita.</span>'}
-  else{s.innerHTML='<span class="erro">❌ GitHub respondeu '+resp.status+'. Tenta de novo em instantes.</span>'}}
- catch(e){s.innerHTML='<span class="erro">❌ Não consegui falar com o GitHub ('+e.message+'). Confere a internet e tenta de novo.</span>'}};
 function montar(){const respostas=Q.map(q=>({questao:q.n,tema:q.tema,pagina:q.p,marcada:estado[q.n].marcada,riscadas:estado[q.n].riscadas,confianca:estado[q.n].confianca,gabarito:q.g,acertou:estado[q.n].marcada===q.g}));
  return{simulado:SIM.id,titulo:SIM.titulo,finalizadoEm:new Date().toISOString(),tempoSegundos:Math.round((Date.now()-inicio)/1000),acertos:respostas.filter(r=>r.acertou).length,total:Q.length,respostas}}
-async function enviar(r){const t=tok.value.trim();if(!t)throw new Error('sem token');
- localStorage.setItem('gh_token_simulados',t);
- const nome='resultados/'+r.finalizadoEm.replace(/[:.]/g,'-')+'-'+SIM.id+'.json';
- const corpo=btoa(unescape(encodeURIComponent(JSON.stringify(r,null,2))));
- const resp=await fetch('https://api.github.com/repos/alnroberto/simulados-fgv/contents/'+nome,
-  {method:'PUT',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','Content-Type':'application/json'},
-   body:JSON.stringify({message:'Resultado de simulado '+SIM.id,content:corpo})});
- if(!resp.ok)throw new Error('GitHub respondeu '+resp.status);return nome}
 document.getElementById('copiar').onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(montar()));
  document.getElementById('status').textContent='Código de resultado copiado. Cola no WhatsApp do Muse.'};
 document.getElementById('finalizar').onclick=async()=>{rodando=false;const r=montar();
  Q.forEach(q=>{const d=document.getElementById('q'+q.n);
   d.querySelectorAll('.alt').forEach((b,i)=>{if(letras[i]===q.g)b.classList.add('certa');
    else if(letras[i]===estado[q.n].marcada)b.classList.add('errada')})});
- document.getElementById('resultado').innerHTML='<h3>'+r.acertos+'/'+r.total+' acertos</h3><p>Gabarito oficial destacado em verde. Erros voltam em +7/+21 dias.</p>';
- const s=document.getElementById('status');s.textContent='Enviando resultado…';
- try{const nome=await enviar(r);s.innerHTML='<span class="ok">Resultado enviado automaticamente para '+nome+' no repositório privado.</span>'}
- catch(e){s.innerHTML='<span class="erro">Envio automático não foi ('+e.message+'). Usa o botão copiar código de resultado e cola no WhatsApp.</span>'}};
+ document.getElementById('score').textContent=r.acertos+'/'+r.total;
+ document.getElementById('resultado-txt').textContent='Gabarito oficial em verde na correção. Erros voltam em +7 e +21 dias.';
+ ir('v-resultado');const s=document.getElementById('status2');s.textContent='Enviando resultado…';
+ try{await putGitHub('resultados/'+r.finalizadoEm.replace(/[:.]/g,'-')+'-'+SIM.id+'.json',r,'Resultado de simulado '+SIM.id);
+  s.innerHTML='<span class="ok">Resultado enviado automaticamente. ✅</span>'}
+ catch(e){s.innerHTML='<span class="erro">Envio automático não foi ('+e.message+'). Volta ao simulado e usa Copiar código de resultado.</span>'}};
 </script></body></html>
