@@ -207,7 +207,8 @@ const TEND_FALLBACK=[
  {rotulo:"Constitucional",origem:"Meta 11, tarefa 4",acertos:null,total:null,percentual:41},
  {rotulo:"Contabilidade",origem:"Meta 11, tarefa 6",acertos:null,total:null,percentual:50},
  {rotulo:"Tributário",origem:"Meta 11, tarefa 7",acertos:null,total:null,percentual:30},
- {rotulo:"Administrativo",origem:"Meta 11, tarefa 8",acertos:null,total:null,percentual:45}];
+ {rotulo:"Administrativo",origem:"Meta 11, tarefa 8",acertos:null,total:null,percentual:45},
+ {rotulo:"Tributário inaugural",origem:"Fiscaliza inaugural",acertos:4,total:10,percentual:40}];
 function pctBR(v){return v.toFixed(1).replace('.',',').replace(',0','')+'%'}
 function desenharTendencia(serie){
  const box=document.getElementById('tend-grafico'),nota=document.getElementById('tend-nota');
