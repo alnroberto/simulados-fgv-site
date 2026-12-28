@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulados FGV — Tributário RFB 2023</title>
+<title>Simulados FGV — gerar pela meta</title>
 <style>
 /* Paleta do Terapia Verdade */
 :root{--bg:#eef2ec;--surface:#ffffff;--surface2:#e3ece2;--ink:#14313a;--muted:#506975;--teal:#0e4a52;--teal2:#17707c;--amber:#9c520d;--amber-soft:#f7e3cd;--sage:#7fa08a;--line:#cfdcd2;--danger:#b3402e;--ok:#2e7d5b;--shadow:0 10px 30px rgba(14,58,66,.12);--radius:18px}
@@ -22,8 +22,32 @@ button.sec{background:var(--surface2);color:var(--ink)}
 small{color:var(--muted)} .ok{color:var(--ok)}.erro{color:var(--danger)}
 .config{border:2px solid var(--amber);background:var(--amber-soft)}
 .config h2{margin-top:0;color:var(--amber)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.gerar{border:2px solid var(--teal2)} .gerar h2{color:var(--teal);margin-top:0}
+.modo{width:100%;text-align:left;background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:13px;cursor:pointer;font:inherit}
+.modo.on{border-color:var(--teal2);box-shadow:inset 0 0 0 1px var(--teal2)} .modo b{color:var(--teal)}
+.tarefa{display:flex;gap:9px;align-items:flex-start;padding:8px;border-bottom:1px solid var(--line)} .tarefa input{width:auto;margin-top:4px}
+.tag{font-size:.75rem;background:var(--amber-soft);color:var(--amber);border-radius:20px;padding:2px 8px;white-space:nowrap}
 </style></head><body>
-<h1>Simulado inaugural — Direito Tributário</h1>
+<h1>Simulados FGV — gerar pela sua meta</h1>
+<p class="fonte">Meta 12 · Meta 1 pós-edital LS · 23 tarefas · cobertura do edital 27,4% (66,0/241 folhas; 46✓/40◐/151○/4◆) · banco: 31 PDFs, 12 provas fiscais FGV</p>
+<div class="card gerar">
+<h2>🎯 Gerar simulado do que você estudou</h2>
+<p>Escolha o modo, marque as tarefas da Meta 12 que você estudou e gere. O pedido vai para o Muse montar só com questão real do banco, fonte em cada uma, cruzando os comentários bem votados do TEC quando houver — comentário nunca vira gabarito.</p>
+<div class="grid">
+<button class="modo on" data-modo="dia"><b>☀️ Simulado do dia</b><br><small>10 questões dos blocos estudados hoje</small></button>
+<button class="modo" data-modo="semana"><b>🗓️ Simulado da semana</b><br><small>30 questões, distribuição proporcional ao estudado</small></button>
+<button class="modo" data-modo="bloco"><b>🧱 Bloco concluído</b><br><small>10 questões só do bloco que você fechou</small></button>
+<button class="modo" data-modo="revisao"><b>🔁 Revisão de erros</b><br><small>Erros que voltam em +7/+21 dias, sem repetir o resto</small></button>
+</div>
+<p><b>Tarefas da Meta 12 estudadas</b> <small>(marque as do dia/semana; no modo bloco, marque uma)</small></p>
+<div id="tarefas"></div>
+<p><button class="acao" id="gerar">Gerar simulado</button>
+<button class="acao sec" id="copiar-pedido">Copiar pedido</button></p>
+<p id="gerar-status"></p>
+<p><small>Honestidade do banco hoje: questões já validadas e clicáveis aqui são as 10 de Direito Tributário RFB 2023 (abaixo). Para as outras matérias, o botão envia o pedido e o Muse extrai e valida do banco antes de publicar — nunca questão inventada, nunca gabarito sem fonte. Questão usada não repete em 21 dias, exceto erro em revisão.</small></p>
+</div>
+<h1>Simulado disponível agora — Direito Tributário</h1>
 <p class="fonte">RFB 2023 · Auditor-Fiscal · tarde · Tipo 1 Branca · questões 25–34 · gabarito definitivo FGV</p>
 <div class="card config">
 <h2>🔑 Primeiro passo (uma vez só): cole seu token aqui</h2>
@@ -44,6 +68,37 @@ small{color:var(--muted)} .ok{color:var(--ok)}.erro{color:var(--danger)}
 <p id="status"></p><div id="resultado"></div>
 </div>
 <script>
+
+const TAREFAS=[[1,"RLM","Números, porcentagem e juros",7],[2,"Português","Interpretação de textos",9],[3,"Fluência em Dados","Conceitos e Análise de Dados",8],[4,"Constitucional","Direitos e Garantias, Sociais, Nacionalidade, Políticos",9],[5,"Tributário","Competência, limitações, conceito e espécies",10],[6,"Contabilidade","Balanço Patrimonial e DRE",9],[7,"Aduaneira","Jurisdição Aduaneira I",7],[8,"Administrativo","Licitações Lei 14.133/2021",8],[9,"Estatística","Estatística descritiva",7],[10,"Auditoria","Conceitos e procedimentos",10],[11,"Economia","Mercados competitivos",7],[12,"Contabilidade","DFC e DVA",9],[13,"Administração","Fundamentos e teorias",8],[14,"Auditoria","NBC TA e NBC PA",10],[15,"Previdenciário","Seguridade Social: conceitos e princípios",9],[16,"Leg. Tributária","IPI: princípios constitucionais",10],[17,"Comércio Internacional","Teorias I: Mercantilismo, Smith, Ricardo",9],[18,"Simulados","Simulado de Básicos TEC 60q",10],[19,"Aduaneira","Jurisdição Aduaneira II",7],[20,"Administração","Comportamento Organizacional",6],[21,"Previdenciário","Origem, INSS e RFB",9],[22,"Leg. Tributária","IPI: questões de fixação",10],[23,"Comércio Internacional","Teorias II: Heckscher-Ohlin e Novas",9]];
+let modo="dia";
+document.querySelectorAll(".modo").forEach(b=>b.onclick=()=>{modo=b.dataset.modo;document.querySelectorAll(".modo").forEach(x=>x.classList.toggle("on",x===b))});
+const divT=document.getElementById("tarefas");
+TAREFAS.forEach(t=>{const l=document.createElement("label");l.className="tarefa";
+ l.innerHTML='<input type="checkbox" value="'+t[0]+'"><span><b>'+t[0]+'. '+t[1]+'</b> — '+t[2]+'</span><span class="tag">relevância '+t[3]+'</span>';divT.appendChild(l)});
+function pedido(){const sel=[...divT.querySelectorAll("input:checked")].map(i=>TAREFAS.find(t=>t[0]==i.value));
+ return{tipo:"pedido-simulado",modo,meta:"Meta 12 — Meta 1 pós-edital LS",quantidade:modo==="semana"?30:10,
+  tarefas:sel.map(t=>({numero:t[0],disciplina:t[1],assunto:t[2],relevanciaLS:t[3]})),
+  premissas:["questão real do banco FGV fiscal, fonte completa por questão","cruzar comentários bem votados do TEC, resumidos, nunca como gabarito","anti-repetição 21 dias exceto erro em revisão +7/+21","questão-chave = frequência do tema x peso x erro histórico"],
+  pedidoEm:new Date().toISOString()}}
+document.getElementById("copiar-pedido").onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(pedido(),null,2));
+ document.getElementById("gerar-status").textContent="Pedido copiado. Cola no WhatsApp do Muse."};
+document.getElementById("gerar").onclick=async()=>{const st=document.getElementById("gerar-status");const pd=pedido();
+ if(modo!=="revisao"&&!pd.tarefas.length){st.innerHTML='<span class="erro">Marca pelo menos uma tarefa estudada da Meta 12.</span>';return}
+ if(modo==="bloco"&&pd.tarefas.length===1&&pd.tarefas[0].disciplina==="Tributário"){
+  st.innerHTML='<span class="ok">Bloco de Tributário já tem simulado validado aqui embaixo — rola a página e começa. 👇</span>';
+  document.getElementById("qs").scrollIntoView({behavior:"smooth"});return}
+ const t=document.getElementById("token").value.trim();
+ if(!t){st.innerHTML='<span class="erro">Cola o token no card amarelo abaixo para enviar o pedido, ou usa Copiar pedido.</span>';return}
+ st.textContent="Enviando pedido para o Muse montar…";
+ try{const nome="pedidos/"+pd.pedidoEm.replace(/[:.]/g,"-")+"-simulado-"+modo+".json";
+  const corpo=btoa(unescape(encodeURIComponent(JSON.stringify(pd,null,2))));
+  const resp=await fetch("https://api.github.com/repos/alnroberto/simulados-fgv/contents/"+nome,
+   {method:"PUT",headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github+json","Content-Type":"application/json"},
+    body:JSON.stringify({message:"Pedido de simulado "+modo+" Meta 12",content:corpo})});
+  if(!resp.ok)throw new Error("GitHub respondeu "+resp.status);
+  st.innerHTML='<span class="ok">✅ Pedido enviado ('+nome+'). O Muse monta do banco + TEC e publica aqui; te aviso no WhatsApp.</span>'}
+ catch(e){st.innerHTML='<span class="erro">Não enviou ('+e.message+'). Usa Copiar pedido e cola no WhatsApp.</span>'}};
+
 const SIM={id:"tributario-rfb-2023-tarde-q25-34",titulo:"Direito Tributário — RFB 2023 tarde q.25-34"};
 const Q=[
 {n:25,p:8,tema:"Imunidade recíproca, IPTU e taxa em imóvel da União",g:"E",e:"Instituição financeira pública que atua em regime de livre concorrência, estruturada como empresa pública federal, foi surpreendida com a cobrança feita diretamente a ela, por parte do Município Alfa, de IPTU e de taxa de coleta domiciliar de lixo sobre imóvel de propriedade da União arrendado por tal empresa pública e onde se encontra sua sede nacional. Acerca desse cenário, assinale a afirmativa correta.",a:["O IPTU não poderia ser cobrado diretamente de tal empresa, em razão da imunidade tributária recíproca de que gozam as empresas públicas federais.","O IPTU não poderia ser cobrado diretamente de tal empresa, uma vez que a União, proprietária do imóvel, é ente federado que goza de imunidade tributária.","O IPTU poderia ser cobrado diretamente de tal empresa, desde que mediante previsão no contrato de arrendamento celebrado entre a União e a empresa pública federal.","A taxa de coleta de lixo domiciliar não poderia ser cobrada diretamente de tal empresa, por ser a União, proprietária do imóvel, ente federado que goza de imunidade tributária.","A taxa de coleta de lixo domiciliar poderia ser cobrada diretamente da União, proprietária do imóvel."]},
