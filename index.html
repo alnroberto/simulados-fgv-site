@@ -29,6 +29,8 @@ small{color:var(--muted)} .ok{color:var(--ok)}.erro{color:var(--danger)}
 <h2>🔑 Primeiro passo (uma vez só): cole seu token aqui</h2>
 <p>É este campo aqui embaixo. Cole o token do GitHub que você gerou para o repositório privado <b>alnroberto/simulados-fgv</b> e pronto — não precisa apertar mais nada agora. Ele fica salvo só neste navegador, nunca no código do site. Quando você finalizar o simulado, o resultado é enviado sozinho para o Muse registrar seus erros e agendar as revisões.</p>
 <input id="token" type="password" placeholder="👉 Cole o token do GitHub aqui" autocomplete="off">
+<p><button class="acao" id="testar">Testar conexão</button></p>
+<p id="teste-status"><small>Quer conferir antes de responder? Cola o token e aperta “Testar conexão”: ele só lê o repositório privado, não envia resposta nenhuma de simulado.</small></p>
 <p><small>Sem token o simulado funciona igual; só o envio automático não acontece, e aí você usa o botão “Copiar código de resultado” no fim.</small></p>
 </div>
 <p>Um clique marca a alternativa. Dois cliques riscam (dois de novo desriscam). Marque também sua confiança: Certeza, Dúvida ou Chute.</p>
@@ -79,6 +81,17 @@ setInterval(()=>{if(rodando&&restante>0)restante--;
  document.getElementById('timer').textContent=String(Math.floor(restante/60)).padStart(2,'0')+':'+String(restante%60).padStart(2,'0')},1000);
 document.getElementById('pausa').onclick=e=>{rodando=!rodando;e.target.textContent=rodando?'Pausar':'Retomar'};
 const tok=document.getElementById('token');tok.value=localStorage.getItem('gh_token_simulados')||'';
+document.getElementById('testar').onclick=async()=>{const s=document.getElementById('teste-status');const t=tok.value.trim();
+ if(!t){s.innerHTML='<span class="erro">Cola o token no campo acima primeiro, depois aperta testar.</span>';return}
+ s.textContent='Testando conexão com o GitHub…';
+ try{const resp=await fetch('https://api.github.com/repos/alnroberto/simulados-fgv',
+   {headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});
+  if(resp.ok){localStorage.setItem('gh_token_simulados',t);
+   s.innerHTML='<span class="ok">✅ Conexão ok! O token alcança o repositório privado alnroberto/simulados-fgv. Nenhuma resposta foi enviada — pode fazer o simulado tranquilo.</span>'}
+  else if(resp.status===401){s.innerHTML='<span class="erro">❌ Token recusado (401). Confere se colou inteiro, sem espaços, com o botão de copiar do GitHub.</span>'}
+  else if(resp.status===403||resp.status===404){s.innerHTML='<span class="erro">❌ Token válido, mas sem acesso a este repositório ('+resp.status+'). Confere se ele foi gerado só para alnroberto/simulados-fgv, com Contents leitura/escrita.</span>'}
+  else{s.innerHTML='<span class="erro">❌ GitHub respondeu '+resp.status+'. Tenta de novo em instantes.</span>'}}
+ catch(e){s.innerHTML='<span class="erro">❌ Não consegui falar com o GitHub ('+e.message+'). Confere a internet e tenta de novo.</span>'}};
 function montar(){const respostas=Q.map(q=>({questao:q.n,tema:q.tema,pagina:q.p,marcada:estado[q.n].marcada,riscadas:estado[q.n].riscadas,confianca:estado[q.n].confianca,gabarito:q.g,acertou:estado[q.n].marcada===q.g}));
  return{simulado:SIM.id,titulo:SIM.titulo,finalizadoEm:new Date().toISOString(),tempoSegundos:Math.round((Date.now()-inicio)/1000),acertos:respostas.filter(r=>r.acertou).length,total:Q.length,respostas}}
 async function enviar(r){const t=tok.value.trim();if(!t)throw new Error('sem token');
