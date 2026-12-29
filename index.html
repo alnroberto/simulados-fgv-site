@@ -38,6 +38,11 @@ button.sec{background:var(--surface2);color:var(--ink)}
 .macete b{color:var(--amber)}.macete p{margin:5px 0}.macete small{display:block;margin-top:7px}
 #timer{font-size:1.3rem;font-weight:700;color:var(--teal)}
 .tarefa{display:flex;gap:9px;align-items:flex-start;padding:8px;border-bottom:1px solid var(--line)}
+.tarefa .info{flex:1}.tarefa.feita .info{color:var(--muted)}.tarefa.feita .info b{color:var(--ok)}
+.selo-feita{font-size:.75rem;background:var(--surface2);color:var(--ok);border:1px solid var(--ok);border-radius:20px;padding:2px 8px;white-space:nowrap;font-weight:700}
+.btn-concluir{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:7px 12px;cursor:pointer;font:inherit;font-size:.85rem;font-weight:700;white-space:nowrap}
+@media(prefers-color-scheme:dark){.btn-concluir{color:#0b1d21}}
+.btn-concluir:disabled{opacity:.55;cursor:default}
 .tag{font-size:.75rem;background:var(--amber-soft);color:var(--amber);border-radius:20px;padding:2px 8px;white-space:nowrap}
 input[type=password]{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
 .ok{color:var(--ok)}.erro{color:var(--danger)} .view{display:none}.view.on{display:block}
@@ -55,7 +60,7 @@ footer button{background:none;border:0;color:var(--muted);cursor:pointer;font:in
 .tend .vazio{color:var(--muted);text-align:center;padding:18px 6px}
 </style></head><body>
 <header><div><div class="logo">Fiscal<span>iza</span></div><p class="tagline">Simulados FGV do que você estudou · revisão espaçada dos erros</p></div>
-<span class="pill">Meta 12 · pós-edital</span></header>
+<span class="pill" id="meta-pill">Meta 12 · pós-edital · 1/23 concluídas</span></header>
 
 <section id="v-inicio" class="view on">
  <div class="hero"><h1>Estudou? Agora prova.</h1>
@@ -82,10 +87,11 @@ footer button{background:none;border:0;color:var(--muted);cursor:pointer;font:in
 <section id="v-gerar" class="view">
  <p><button class="voltar" data-ir="v-inicio">← Início</button></p>
  <h2 id="gerar-titulo">Gerar simulado</h2>
+ <p><small id="meta-selo">Tarefas concluídas marcadas ✓ vêm do painel de estudo (sincronização de 29/12/2026). Concluir aqui replica de volta ao painel.</small></p>
  <p>Marque as tarefas da Meta 12 que você estudou. O pedido é montado só com questão real do banco, fonte em cada uma, cruzando comentários bem votados do TEC quando houver — comentário nunca vira gabarito.</p>
  <div class="card"><div id="tarefas"></div></div>
  <p><button class="acao" id="gerar">Gerar simulado</button><button class="acao sec" id="copiar-pedido">Copiar pedido</button></p>
- <p id="gerar-status"></p>
+ <p id="gerar-status"></p><p><button class="acao sec" id="copiar-conclusao" style="display:none">Copiar código da conclusão</button></p>
  <p><small>Questões já validadas e clicáveis hoje: as 10 de Direito Tributário RFB 2023. Para as outras matérias, o botão envia o pedido e a extração/validação do banco acontece antes de publicar — nunca questão inventada. Questão usada não repete em 21 dias, exceto erro em revisão.</small></p>
 </section>
 
@@ -123,8 +129,67 @@ const TAREFAS=[[1,"RLM","Números, porcentagem e juros",7],[2,"Português","Inte
 let modo="dia";const titulos={dia:"☀️ Simulado do dia — 10 questões",semana:"🗓️ Simulado da semana — 30 questões",bloco:"🧱 Bloco concluído — 10 questões",revisao:"🔁 Revisão de erros +7/+21"};
 document.querySelectorAll(".modo").forEach(b=>b.onclick=()=>{modo=b.dataset.modo;document.getElementById('gerar-titulo').textContent=titulos[modo];ir('v-gerar')});
 const divT=document.getElementById("tarefas");
-TAREFAS.forEach(t=>{const l=document.createElement("label");l.className="tarefa";
- l.innerHTML='<input type="checkbox" value="'+t[0]+'"><span><b>'+t[0]+'. '+t[1]+'</b> — '+t[2]+'</span><span class="tag">relevância '+t[3]+'</span>';divT.appendChild(l)});
+// Conclusão de tarefa: canônica é o painel de estudo. O Fiscaliza mostra o
+// estado vindo de dados.json (metaVigente, gerado do painel) e o botão
+// Concluir envia conclusoes/meta12-tarefa-N.json ao repo privado; a rotina
+// replica ao painel pela ação completelstask (idempotente). Marca local
+// neste navegador vale na hora, antes da replicação.
+const PAINEL_IDS={1:38,2:39,3:40,4:41,5:42,6:43,7:44,8:45,9:46,10:47,11:48,12:49,13:50,14:51,15:52,16:53,17:54,18:55,19:56,20:57,21:58,22:59,23:60};
+let tarefasFeitas={1:{dataConclusao:"2026-12-29",dificuldade:5}}; // fallback; dados.json sobrescreve
+const selecionadas=new Set();
+function feitasLocais(){try{return JSON.parse(localStorage.getItem('fiscaliza_tarefas_concluidas')||'{}')}catch(e){return{}}}
+function estaFeita(n){return !!(tarefasFeitas[n]||feitasLocais()[n])}
+function renderTarefas(){
+ divT.querySelectorAll("input:checked").forEach(i=>selecionadas.add(+i.value));
+ divT.innerHTML="";
+ TAREFAS.forEach(t=>{
+  const feita=estaFeita(t[0]);
+  const infoFeita=tarefasFeitas[t[0]]||feitasLocais()[t[0]]||{};
+  const l=document.createElement("div");l.className="tarefa"+(feita?" feita":"");
+  const cb=document.createElement("input");cb.type="checkbox";cb.value=t[0];
+  cb.checked=selecionadas.has(t[0]);cb.title="Selecionar para o simulado";
+  cb.onchange=()=>{cb.checked?selecionadas.add(t[0]):selecionadas.delete(t[0])};
+  const info=document.createElement("span");info.className="info";
+  info.innerHTML="<b>"+(feita?"✓ ":"")+t[0]+". "+t[1]+"</b> — "+t[2]+
+   (feita&&infoFeita.dataConclusao?' <small>(concluída em '+infoFeita.dataConclusao.split("-").reverse().join("/")+
+    (infoFeita.dificuldade!=null?", dificuldade "+infoFeita.dificuldade:"")+")</small>":"");
+  const tag=document.createElement("span");tag.className="tag";tag.textContent="relevância "+t[3];
+  l.append(cb,info,tag);
+  if(feita){const selo=document.createElement("span");selo.className="selo-feita";selo.textContent="✓ concluída";l.appendChild(selo)}
+  else{const b=document.createElement("button");b.className="btn-concluir";b.textContent="Concluir";
+   b.onclick=()=>concluirTarefa(t,b);l.appendChild(b)}
+  divT.appendChild(l)});
+ const n=TAREFAS.filter(t=>estaFeita(t[0])).length;
+ document.getElementById("meta-pill").textContent="Meta 12 · pós-edital · "+n+"/"+TAREFAS.length+" concluídas";
+}
+let ultimaConclusao=null;
+async function concluirTarefa(t,btn){
+ const resp=prompt("Concluir a tarefa "+t[0]+" ("+t[1]+")?\nDificuldade de 0 a 10 (opcional — deixe vazio se não quiser marcar):","");
+ if(resp===null)return;
+ let dificuldade=null;
+ if(resp.trim()!==""){dificuldade=Number(resp.replace(",","."));
+  if(!Number.isFinite(dificuldade)||dificuldade<0||dificuldade>10){
+   document.getElementById("gerar-status").innerHTML='<span class="erro">Dificuldade precisa ser de 0 a 10.</span>';return}}
+ const hoje=new Date().toLocaleDateString("en-CA",{timeZone:"America/Sao_Paulo"});
+ const obj={tipo:"conclusao-tarefa",meta:"Meta 12 — Meta 1 pós-edital Estratégia",
+  numero:t[0],painelId:PAINEL_IDS[t[0]]||null,disciplina:t[1],assunto:t[2],
+  dificuldade,concluidaEm:new Date().toISOString(),origem:"fiscaliza"};
+ ultimaConclusao=obj;
+ const locais=feitasLocais();locais[t[0]]={dataConclusao:hoje,dificuldade,pendenteReplicacao:true};
+ localStorage.setItem('fiscaliza_tarefas_concluidas',JSON.stringify(locais));
+ renderTarefas();
+ const st=document.getElementById("gerar-status");
+ st.textContent="Tarefa "+t[0]+" marcada concluída aqui. Enviando para replicar no painel de estudo…";
+ try{await putGitHub("conclusoes/meta12-tarefa-"+t[0]+".json",obj,"Conclusão Meta 12 tarefa "+t[0]+" via Fiscaliza");
+  st.innerHTML='<span class="ok">✅ Tarefa '+t[0]+' concluída e enviada. A rotina replica ao painel de estudo (idempotente, sem duplicar).</span>';
+  document.getElementById("copiar-conclusao").style.display="none"}
+ catch(e){st.innerHTML='<span class="erro">Marcada aqui, mas o envio não foi ('+e.message+'). Usa Copiar código da conclusão e cola no WhatsApp.</span>';
+  document.getElementById("copiar-conclusao").style.display=""}
+}
+document.getElementById("copiar-conclusao").onclick=async()=>{
+ if(ultimaConclusao)await navigator.clipboard.writeText(JSON.stringify(ultimaConclusao,null,2));
+ document.getElementById("gerar-status").textContent="Código da conclusão copiado. Cola no WhatsApp do Muse."};
+renderTarefas();
 function pedido(){const sel=[...divT.querySelectorAll("input:checked")].map(i=>TAREFAS.find(t=>t[0]==i.value));
  return{tipo:"pedido-simulado",modo,meta:"Meta 12 — Meta 1 pós-edital LS",quantidade:modo==="semana"?30:10,
   tarefas:sel.map(t=>({numero:t[0],disciplina:t[1],assunto:t[2],relevanciaLS:t[3]})),
@@ -137,6 +202,7 @@ async function putGitHub(nome,obj,msg){const t=token();if(!t)throw new Error('se
  const resp=await fetch("https://api.github.com/repos/alnroberto/simulados-fgv/contents/"+nome,
   {method:"PUT",headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github+json","Content-Type":"application/json"},
    body:JSON.stringify({message:msg,content:corpo})});
+ if(resp.status===422)return nome+" (já existia — idempotente)";
  if(!resp.ok)throw new Error("GitHub respondeu "+resp.status);return nome}
 document.getElementById("copiar-pedido").onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(pedido(),null,2));
  document.getElementById("gerar-status").textContent="Pedido copiado. Cola no WhatsApp do Muse."};
@@ -295,6 +361,15 @@ fetch('dados.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
  if(d.cobertura)document.getElementById('st-cobertura').textContent=d.cobertura;
  if(Array.isArray(d.tendencia)&&d.tendencia.length)desenharTendencia(d.tendencia);
  if(Array.isArray(d.concluidos))aplicarConcluidos(d.concluidos);
+ if(d.metaVigente&&Array.isArray(d.metaVigente.tarefas)){
+  tarefasFeitas={};
+  d.metaVigente.tarefas.forEach(t=>{if(t.concluida)tarefasFeitas[t.numero]={dataConclusao:t.dataConclusao,dificuldade:t.dificuldade}});
+  renderTarefas();
+  const quando=d.metaVigente.sincronizadoEm||d.atualizado;
+  if(quando){const dt=new Date(quando);
+   document.getElementById('meta-selo').textContent='Tarefas concluídas ✓ sincronizadas do painel de estudo em '+
+    dt.toLocaleDateString('pt-BR')+' às '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+
+    '. Concluir aqui replica de volta ao painel.'}}
  if(d.atualizado){const dt=new Date(d.atualizado);
   document.getElementById('dados-selo').textContent='dados de '+
    dt.toLocaleDateString('pt-BR')+' às '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
