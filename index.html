@@ -81,7 +81,7 @@ footer button{background:none;border:0;color:var(--muted);cursor:pointer;font:in
   <div id="tend-grafico"><p class="vazio">Carregando a série…</p></div>
   <p><small id="tend-nota"></small></p>
  </div>
- <p style="text-align:center" id="atalho-disponivel"><button class="acao sec" id="ir-disponivel">▶ Fazer agora: Tributário RFB 2023 (10 questões validadas)</button></p>
+ <p style="text-align:center" id="atalho-disponivel"><button class="acao sec" id="ir-disponivel">▶ Fazer agora: RLM — simulado do dia (10 questões validadas)</button></p>
 </section>
 
 <section id="v-gerar" class="view">
@@ -92,13 +92,13 @@ footer button{background:none;border:0;color:var(--muted);cursor:pointer;font:in
  <div class="card"><div id="tarefas"></div></div>
  <p><button class="acao" id="gerar">Gerar simulado</button><button class="acao sec" id="copiar-pedido">Copiar pedido</button></p>
  <p id="gerar-status"></p><p><button class="acao sec" id="copiar-conclusao" style="display:none">Copiar código da conclusão</button></p>
- <p><small>Questões já validadas e clicáveis hoje: as 10 de Direito Tributário RFB 2023. Para as outras matérias, o botão envia o pedido e a extração/validação do banco acontece antes de publicar — nunca questão inventada. Questão usada não repete em 21 dias, exceto erro em revisão.</small></p>
+ <p><small>Questões já validadas e clicáveis hoje: RLM (RFB 2023 manhã + SEFAZ-PR 2025 manhã) e as 10 de Direito Tributário RFB 2023 (já concluído). Para as outras matérias, o botão envia o pedido e a extração/validação do banco acontece antes de publicar — nunca questão inventada. Questão usada não repete em 21 dias, exceto erro em revisão.</small></p>
 </section>
 
 <section id="v-simulado" class="view">
  <p><button class="voltar" data-ir="v-inicio">← Início</button></p>
- <h2>Direito Tributário — RFB 2023</h2>
- <p class="fonte">Auditor-Fiscal · tarde · Tipo 1 Branca · questões 25–34 · gabarito definitivo FGV</p>
+ <h2 id="sim-titulo">RLM — simulado do dia</h2>
+ <p class="fonte" id="sim-fonte"></p><p><small id="sim-comp"></small></p>
  <p>Um clique marca. Dois cliques riscam (dois de novo desriscam). Marque sua confiança: Certeza, Dúvida ou Chute.</p>
  <p><span id="timer">30:00</span> <button class="acao sec" id="pausa">Pausar</button></p>
  <div id="qs"></div>
@@ -123,7 +123,7 @@ footer button{background:none;border:0;color:var(--muted);cursor:pointer;font:in
 <script>
 function ir(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
-document.getElementById('ir-disponivel').onclick=()=>ir('v-simulado');
+document.getElementById('ir-disponivel').onclick=()=>{renderSim('rlm-dia-2026-12-29');ir('v-simulado')};
 document.getElementById('reconfig').onclick=()=>{const c=document.getElementById('config');c.style.display=c.style.display==='none'?'block':'none'};
 const TAREFAS=[[1,"RLM","Números, porcentagem e juros",7],[2,"Português","Interpretação de textos",9],[3,"Fluência em Dados","Conceitos e Análise de Dados",8],[4,"Constitucional","Direitos e Garantias, Sociais, Nacionalidade, Políticos",9],[5,"Tributário","Competência, limitações, conceito e espécies",10],[6,"Contabilidade","Balanço Patrimonial e DRE",9],[7,"Aduaneira","Jurisdição Aduaneira I",7],[8,"Administrativo","Licitações Lei 14.133/2021",8],[9,"Estatística","Estatística descritiva",7],[10,"Auditoria","Conceitos e procedimentos",10],[11,"Economia","Mercados competitivos",7],[12,"Contabilidade","DFC e DVA",9],[13,"Administração","Fundamentos e teorias",8],[14,"Auditoria","NBC TA e NBC PA",10],[15,"Previdenciário","Seguridade Social: conceitos e princípios",9],[16,"Leg. Tributária","IPI: princípios constitucionais",10],[17,"Comércio Internacional","Teorias I: Mercantilismo, Smith, Ricardo",9],[18,"Simulados","Simulado de Básicos TEC 60q",10],[19,"Aduaneira","Jurisdição Aduaneira II",7],[20,"Administração","Comportamento Organizacional",6],[21,"Previdenciário","Origem, INSS e RFB",9],[22,"Leg. Tributária","IPI: questões de fixação",10],[23,"Comércio Internacional","Teorias II: Heckscher-Ohlin e Novas",9]];
 let modo="dia";const titulos={dia:"☀️ Simulado do dia — 10 questões",semana:"🗓️ Simulado da semana — 30 questões",bloco:"🧱 Bloco concluído — 10 questões",revisao:"🔁 Revisão de erros +7/+21"};
@@ -220,7 +220,7 @@ document.getElementById('testar').onclick=async()=>{const s=document.getElementB
   if(resp.ok){localStorage.setItem('gh_token_simulados',t);s.innerHTML='<span class="ok">✅ Conexão ok. Nenhuma resposta enviada.</span>'}
   else s.innerHTML='<span class="erro">❌ GitHub respondeu '+resp.status+'. Confere o token e o escopo.</span>'}
  catch(e){s.innerHTML='<span class="erro">❌ '+e.message+'</span>'}};
-const SIM={id:"tributario-rfb-2023-tarde-q25-34",titulo:"Direito Tributário — RFB 2023 tarde q.25-34"};
+let SIM={id:"rlm-dia-2026-12-29",titulo:"RLM — simulado do dia 29/12/2026 (Meta 12, tarefa 1)"};
 const Q=[
 {n:25,p:8,tema:"Imunidade recíproca, IPTU e taxa em imóvel da União",g:"E",e:"Instituição financeira pública que atua em regime de livre concorrência, estruturada como empresa pública federal, foi surpreendida com a cobrança feita diretamente a ela, por parte do Município Alfa, de IPTU e de taxa de coleta domiciliar de lixo sobre imóvel de propriedade da União arrendado por tal empresa pública e onde se encontra sua sede nacional. Acerca desse cenário, assinale a afirmativa correta.",a:["O IPTU não poderia ser cobrado diretamente de tal empresa, em razão da imunidade tributária recíproca de que gozam as empresas públicas federais.","O IPTU não poderia ser cobrado diretamente de tal empresa, uma vez que a União, proprietária do imóvel, é ente federado que goza de imunidade tributária.","O IPTU poderia ser cobrado diretamente de tal empresa, desde que mediante previsão no contrato de arrendamento celebrado entre a União e a empresa pública federal.","A taxa de coleta de lixo domiciliar não poderia ser cobrada diretamente de tal empresa, por ser a União, proprietária do imóvel, ente federado que goza de imunidade tributária.","A taxa de coleta de lixo domiciliar poderia ser cobrada diretamente da União, proprietária do imóvel."]},
 {n:26,p:9,tema:"Decreto e prazo de pagamento de tributo",g:"A",e:"Por meio de Decreto, o Presidente da República ampliou o prazo de pagamento de certo tributo federal de 30 para 45 dias, determinando que tal Decreto produziria efeitos imediatamente a contar da data da publicação no Diário Oficial da União. Diante desse cenário, assinale a afirmativa correta.",a:["Tal Decreto é ato normativo apto para realizar essa alteração de prazo.","Tal Decreto não poderia contrariar a previsão do Código Tributário Nacional de prazo de pagamento em 30 dias para tributos federais.","Tal Decreto viola o princípio da anterioridade tributária nonagesimal.","A alteração do prazo de pagamento de tributos federais somente pode ser feita mediante lei ordinária.","A alteração do prazo de pagamento de tributos federais somente pode ser feita mediante lei complementar."]},
@@ -248,11 +248,45 @@ const MACETES_TEC={
 33:{votos:601,texto:"Na falência, o crédito tributário tem preferência, mas fica atrás do crédito de acidente de trabalho e da garantia real até o valor do bem. Multa tributária não acompanha o principal: vai subordinada, no fim da ordem pedida."},
 34:{votos:69,texto:"Cautelar fiscal é medida assecuratória, não execução nem penhora: indisponibilidade da pessoa jurídica só sobre o ativo permanente, substituição por seguro garantia ouvida a Fazenda, e o indeferimento não obsta a execução. Sequência: V, V, F."}
 };
-const letras="ABCDE",estado={};let restante=1800,rodando=true,inicio=Date.now();
+
+const Q_RLM=[
+{n:19,p:7,fonte:"RFB 2023, Auditor-Fiscal, manhã, Tipo 1 Branca, p.7 do caderno FGV",tema:"Frações e porcentagem em tabela",g:"D",e:"Um estudo procurou avaliar a frequência de saídas para jantar fora de uma população. A população foi dividida em três faixas de renda mensal, medida em salários mínimos (sm): menos do que 2sm, entre 2 e 5sm e mais do que 5sm. O número médio de saídas noturnas também foi dividido em três faixas: menos de uma vez, uma ou duas vezes e mais de duas vezes por semana. Na tabela a seguir, são apresentados os resultados, em frações das referidas subpopulações. A tabela também apresenta, em sua última coluna, a fração da população situada em cada nível de rendimento. [sm<2: saída<1 = 0,7; 1<saída<2 = 0,2; saída>2 = 0,1; % = 0,6] [2≤sm≤5: 0,5; 0,3; 0,2; % = 0,3] [sm>5: 0,2; 0,6; 0,2; % = 0,1] A fração dessa população que sai para jantar menos de uma vez por semana situa-se entre",a:["0,2 e 0,3.","0,3 e 0,4.","0,4 e 0,5.","0,5 e 0,6.","0,6 e 0,7."]},
+{n:24,p:7,fonte:"RFB 2023, Auditor-Fiscal, manhã, Tipo 1 Branca, p.7 do caderno FGV",tema:"Porcentagem e votos válidos",g:"A",e:"Três candidatos disputam uma eleição presidencial. Segundo pesquisas eleitorais, os candidatos A, B e C têm 41%, 34% e 7% das preferências, respectivamente. Votos em branco correspondem a 10% dos eleitores, enquanto votos nulos correspondem a 8%. Votos brancos e nulos não são considerados votos válidos. Segundo as pesquisas, o percentual de votos válidos do candidato A é igual a",a:["50,0%.","50,4%.","48,8%.","52,2%.","47,5%."]},
+{n:12,p:3,fonte:"SEFAZ-PR 2025, Auditor Fiscal, manhã, Tipo 1 Branca, p.3 do caderno FGV",tema:"Porcentagem em sistema",g:"C",e:"Uma autarquia promoveu um Programa de Desligamento Voluntário (PDV). Entre os servidores habilitados a aderir ao PDV, 25% dos homens e 10% das mulheres pediram desligamento, totalizando 18 servidores, o que representava 20% do grupo inicialmente apto ao acordo. O número de mulheres entre os servidores habilitados a aderir ao PDV era",a:["10.","20.","30.","40.","50."]},
+{n:20,p:7,fonte:"RFB 2023, Auditor-Fiscal, manhã, Tipo 1 Branca, p.7 do caderno FGV",tema:"Probabilidade condicional e combinação",g:"A",e:"A Mega-Sena é um jogo de apostas no qual são sorteadas 6 dentre 60 bolas numeradas de 1 a 60. Cecília fez uma aposta, escolhendo os números 1, 2, 3, 4, 5 e 6. Cecília está acompanhando o sorteio e viu que as três primeiras bolas sorteadas foram as de número 1, 2 e 3. A chance de Cecília acertar os seis números e ganhar na Mega-Sena é agora de uma em",a:["29.260.","38.482.","61.245.","83.998.","102.063."]},
+{n:23,p:7,fonte:"RFB 2023, Auditor-Fiscal, manhã, Tipo 1 Branca, p.7 do caderno FGV",tema:"Anagramas com repetição",g:"C",e:"O número de anagramas que podem ser formados com as letras da palavra DEMOCRACIA em que todas as vogais estejam juntas e todas as consoantes também estejam juntas é igual a",a:["3600.","4800.","7200.","12300.","14400."]},
+{n:25,p:8,fonte:"RFB 2023, Auditor-Fiscal, manhã, Tipo 1 Branca, p.8 do caderno FGV",tema:"Probabilidade total",g:"E",e:"A partida decisiva Maiorais x Geniais envolve uma grande incógnita. O goleiro Pegatudo, dos Geniais, está machucado, e a probabilidade de sua presença em campo é de 60%. Das últimas 10 partidas entre as equipes com Pegatudo no gol, os Geniais ganharam 7 e perderam 3. Porém, nas últimas 4 vezes em que Pegatudo esteve ausente, os Maiorais venceram 3 e só perderam 1. Usando esses dados, a probabilidade que os Geniais saiam vencedores do confronto é estimada em",a:["76%.","68%.","60%.","58%.","52%."]},
+{n:26,p:8,fonte:"RFB 2023, Auditor-Fiscal, manhã, Tipo 1 Branca, p.8 do caderno FGV",tema:"Área e razão de bases",g:"C",e:"Um triângulo equilátero feito de cartolina tem vértices A, B e C. Corta-se o triângulo em linha reta com uma tesoura, indo de A até o ponto D situado no lado oposto BC e tal que a distância de D a B é o triplo da distância de D a C. Se a área do triângulo ABC vale 24cm², então a área do triângulo restante ABD vale",a:["16.","17.","18.","19.","20."]},
+{n:11,p:3,fonte:"SEFAZ-PR 2025, Auditor Fiscal, manhã, Tipo 1 Branca, p.3 do caderno FGV",tema:"Velocidade e encontro",g:"D",e:"Em uma mesma manhã, um ônibus deixou a cidade A às 6 horas e chegou à cidade B às 10 horas, e outro ônibus deixou a cidade B às 9 horas e chegou à cidade A às 11 horas. Ambos os ônibus foram de uma cidade a outra pela única estrada que as conecta. Se as velocidades desses veículos se mantiveram constantes durante todo o percurso, eles passaram um pelo outro às",a:["9 horas e 10 minutos.","9 horas e 12 minutos.","9 horas e 15 minutos.","9 horas e 20 minutos.","9 horas e 24 minutos."]},
+{n:14,p:4,fonte:"SEFAZ-PR 2025, Auditor Fiscal, manhã, Tipo 1 Branca, p.4 do caderno FGV",tema:"Contagem em ranking",g:"B",e:"Milton e Jonas fazem parte dos 320 participantes de uma competição. Todos tiveram seus resultados ranqueados, do 1º colocado ao último, sem que houvesse empates. Nessa lista, entre Milton e a pessoa que ocupa a 2ª colocação, há outras 25 pessoas. Jonas é o 71º colocado se a lista for lida de trás para frente. A quantidade de competidores que foram ranqueados entre Milton e Jonas é igual a",a:["220.","221.","222.","223.","224."]},
+{n:15,p:4,fonte:"SEFAZ-PR 2025, Auditor Fiscal, manhã, Tipo 1 Branca, p.4 do caderno FGV",tema:"Números, moedas e troco",g:"B",e:"Geraldo entrou em uma loja de ferragens no interior do Paraná para comprar parafuso, porca e prego. Geraldo pagou com uma moeda de R$ 1,00 e recebeu exatamente duas moedas de troco. Nessa loja, um parafuso, uma porca e um prego custam, respectivamente, R$ 0,25, R$ 0,20 e R$ 0,15 por unidade. Geraldo comprou, ao menos, uma unidade de cada item. Se as duas moedas recebidas de troco têm valores diferentes, assinale a opção que indica a quantidade total de itens adquiridos por Geraldo.",a:["3.","4.","5.","6.","7."]}
+];
+// Resolução própria conferida por cálculo (macete do TEC ainda não coletado
+// para estas questões: ausência declarada, nunca inventada).
+const RES_RLM={
+19:"Pondere cada faixa pela sua fração da população: 0,6×0,7 + 0,3×0,5 + 0,1×0,2 = 0,59, entre 0,5 e 0,6.",
+24:"Votos válidos = 100 − 10 − 8 = 82%. A tem 41/82 = 50,0% dos válidos. A pegadinha é dividir por 100.",
+12:"18 é 20% do grupo, logo o grupo tem 90. Com H+M=90 e 0,25H+0,10M=18, vem H=60 e M=30.",
+20:"Restam 57 bolas e faltam 3 números certos: C(57,3) = 29.260 combinações, uma em 29.260.",
+23:"Bloco das vogais e bloco das consoantes: 2! × (5!/2!) × (5!/2!) = 7.200. O A e o C repetidos dividem.",
+25:"Probabilidade total: 0,6×0,7 + 0,4×0,25 = 0,52 = 52%. Sem Pegatudo, Geniais venceram 1 de 4.",
+26:"Mesma altura, bases na razão 3:1: ABD fica com 3/4 da área, 18 cm².",
+11:"Às 9h o primeiro já fez 3/4 do caminho. Equacionando as posições, o encontro é 20 min depois: 9h20.",
+14:"Milton é o 28º; Jonas, 71º de trás entre 320, é o 250º. Entre eles: 250 − 28 − 1 = 221.",
+15:"Testando os trocos de duas moedas diferentes, só fecha gasto de R$ 0,85 (troco R$ 0,10 + R$ 0,05): um de cada item mais um parafuso, 4 itens."};
+const SIMS={
+"rlm-dia-2026-12-29":{id:"rlm-dia-2026-12-29",titulo:"RLM — simulado do dia 29/12/2026 (Meta 12, tarefa 1)",fonte:"Questões reais FGV: RFB 2023 manhã q.19, 20, 23–26 + SEFAZ-PR 2025 manhã q.11, 12, 14, 15 · Tipo 1 Branca · gabaritos definitivos",comp:"Composição declarada: 3 por conceito (porcentagem: RFB q.19, q.24 e SEFAZ-PR q.12), 7 por disciplina (RLM: probabilidade, combinatória, geometria, velocidade, contagem e moedas). Juros: a questão de juros da RFB 2023 manhã (q.21) foi anulada no gabarito definitivo e ficou fora. Macete do TEC ainda não coletado para estas questões; a correção traz resolução própria conferida.",qs:Q_RLM,res:RES_RLM},
+"tributario-rfb-2023-tarde-q25-34":{id:"tributario-rfb-2023-tarde-q25-34",titulo:"Direito Tributário — RFB 2023 tarde q.25-34",fonte:"Auditor-Fiscal · tarde · Tipo 1 Branca · questões 25–34 · gabarito definitivo FGV",comp:"",qs:Q,res:null}};
+let QATUAL=Q_RLM;
+const letras="ABCDE";let estado={};let restante=1800,rodando=true,inicio=Date.now();
 const qs=document.getElementById('qs');
-Q.forEach(q=>{estado[q.n]={marcada:null,riscadas:[],confianca:null};
+function renderSim(id){const def=SIMS[id];SIM={id:def.id,titulo:def.titulo};QATUAL=def.qs;estado={};restante=1800;rodando=true;inicio=Date.now();qs.innerHTML='';
+ document.getElementById('sim-titulo').textContent=def.titulo;
+ document.getElementById('sim-fonte').textContent=def.fonte;
+ document.getElementById('sim-comp').textContent=def.comp;
+ QATUAL.forEach((q,idx)=>{q._idx=idx;estado[q.n]={marcada:null,riscadas:[],confianca:null};
  const d=document.createElement('div');d.className='card';d.id='q'+q.n;
- d.innerHTML=`<p class="fonte">Questão ${q.n} · ${q.tema} · fonte: RFB 2023, Auditor-Fiscal, tarde, Tipo 1, p.${q.p} do caderno FGV</p><p>${q.e}</p>`;
+ d.innerHTML=`<p class="fonte">Questão ${idx+1} de ${QATUAL.length} (original ${q.n}) · ${q.tema} · fonte: ${q.fonte||('RFB 2023, Auditor-Fiscal, tarde, Tipo 1, p.'+q.p+' do caderno FGV')}</p><p>${q.e}</p>`;
  q.a.forEach((t,i)=>{const b=document.createElement('button');b.className='alt';b.textContent=letras[i]+') '+t;let timer=null;
   b.onclick=()=>{if(timer){clearTimeout(timer);timer=null;const r=estado[q.n].riscadas,L=letras[i];
      if(r.includes(L)){estado[q.n].riscadas=r.filter(x=>x!==L);b.classList.remove('riscada')}
@@ -264,36 +298,38 @@ Q.forEach(q=>{estado[q.n]={marcada:null,riscadas:[],confianca:null};
  const c=document.createElement('p');c.className='conf';c.innerHTML='<small>Confiança: </small>';
  ['Certeza','Dúvida','Chute'].forEach(v=>{const b=document.createElement('button');b.textContent=v;
   b.onclick=()=>{estado[q.n].confianca=v;c.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')};c.appendChild(b)});
- d.appendChild(c);qs.appendChild(d)});
+ d.appendChild(c);qs.appendChild(d)});}
+renderSim('rlm-dia-2026-12-29');
 setInterval(()=>{if(rodando&&restante>0)restante--;
  document.getElementById('timer').textContent=String(Math.floor(restante/60)).padStart(2,'0')+':'+String(restante%60).padStart(2,'0')},1000);
 document.getElementById('pausa').onclick=e=>{rodando=!rodando;e.target.textContent=rodando?'Pausar':'Retomar'};
-function montar(){const respostas=Q.map(q=>({questao:q.n,tema:q.tema,pagina:q.p,marcada:estado[q.n].marcada,riscadas:estado[q.n].riscadas,confianca:estado[q.n].confianca,gabarito:q.g,acertou:estado[q.n].marcada===q.g}));
- return{simulado:SIM.id,titulo:SIM.titulo,finalizadoEm:new Date().toISOString(),tempoSegundos:Math.round((Date.now()-inicio)/1000),acertos:respostas.filter(r=>r.acertou).length,total:Q.length,respostas}}
+function montar(){const respostas=QATUAL.map(q=>({questao:q.n,tema:q.tema,pagina:q.p,marcada:estado[q.n].marcada,riscadas:estado[q.n].riscadas,confianca:estado[q.n].confianca,gabarito:q.g,acertou:estado[q.n].marcada===q.g}));
+ return{simulado:SIM.id,titulo:SIM.titulo,finalizadoEm:new Date().toISOString(),tempoSegundos:Math.round((Date.now()-inicio)/1000),acertos:respostas.filter(r=>r.acertou).length,total:QATUAL.length,respostas}}
 document.getElementById('copiar').onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(montar()));
  document.getElementById('status').textContent='Código de resultado copiado. Cola no WhatsApp do Muse.'};
 document.getElementById('finalizar').onclick=async()=>{rodando=false;const r=montar();
  try{const c=JSON.parse(localStorage.getItem('fiscaliza_concluidos')||'[]');
   if(!c.includes(SIM.id)){c.push(SIM.id);localStorage.setItem('fiscaliza_concluidos',JSON.stringify(c))}}catch(e){}
  aplicarConcluidos([SIM.id]);
- Q.forEach(q=>{const d=document.getElementById('q'+q.n);
+ QATUAL.forEach(q=>{const d=document.getElementById('q'+q.n);
   d.querySelectorAll('.alt').forEach((b,i)=>{if(letras[i]===q.g)b.classList.add('certa');
    else if(letras[i]===estado[q.n].marcada)b.classList.add('errada')});
   if(!d.querySelector('.correcao')){
    const correcao=document.createElement('div');correcao.className='correcao';
    const gabarito=document.createElement('p');gabarito.className='gabarito-oficial';
    gabarito.textContent='Gabarito oficial: '+q.g;correcao.appendChild(gabarito);
-   const macete=MACETES_TEC[q.n];
-   if(macete){const bloco=document.createElement('div');bloco.className='macete';
+   const macete=SIM.id.startsWith('tributario')?MACETES_TEC[q.n]:null;
+   const res=SIMS[SIM.id]&&SIMS[SIM.id].res?SIMS[SIM.id].res[q.n]:null;
+   if(macete||res){const bloco=document.createElement('div');bloco.className='macete';
     const titulo=document.createElement('b');
-    titulo.textContent='Macete do TEC · comentário aproveitável com '+macete.votos+' votos';
-    const texto=document.createElement('p');texto.textContent=macete.texto;
+    titulo.textContent=macete?('Macete do TEC · comentário aproveitável com '+macete.votos+' votos'):'Resolução conferida (macete do TEC ainda não coletado)';
+    const texto=document.createElement('p');texto.textContent=macete?macete.texto:res;
     const aviso=document.createElement('small');
-    aviso.textContent='Resumo próprio de comentário de usuário do TEC; não é gabarito oficial.';
+    aviso.textContent=macete?'Resumo próprio de comentário de usuário do TEC; não é gabarito oficial.':'Resolução própria conferida por cálculo contra o gabarito oficial; comentário do TEC pendente de coleta.';
     bloco.append(titulo,texto,aviso);correcao.appendChild(bloco)}
    d.appendChild(correcao)}});
  document.getElementById('score').textContent=r.acertos+'/'+r.total;
- document.getElementById('resultado-txt').textContent='Gabarito oficial em verde e macete do TEC em cada questão na correção. Erros voltam em +7 e +21 dias.';
+ document.getElementById('resultado-txt').textContent='Gabarito oficial em verde e resolução em cada questão na correção. Erros voltam em +7 e +21 dias.';
  ir('v-resultado');const s=document.getElementById('status2');s.textContent='Enviando resultado…';
  try{await putGitHub('resultados/'+r.finalizadoEm.replace(/[:.]/g,'-')+'-'+SIM.id+'.json',r,'Resultado de simulado '+SIM.id);
   s.innerHTML='<span class="ok">Resultado enviado automaticamente. ✅</span>'}
@@ -350,7 +386,7 @@ const CONCLUIDOS_FALLBACK=["tributario-rfb-2023-tarde-q25-34"];
 function aplicarConcluidos(lista){
  const locais=(()=>{try{return JSON.parse(localStorage.getItem('fiscaliza_concluidos')||'[]')}catch(e){return[]}})();
  const todos=new Set([...(lista||[]),...locais]);
- if(todos.has(SIM.id)){const a=document.getElementById('atalho-disponivel');if(a)a.style.display='none'}
+ if(todos.has('rlm-dia-2026-12-29')){const a=document.getElementById('atalho-disponivel');if(a)a.style.display='none'}
 }
 aplicarConcluidos(CONCLUIDOS_FALLBACK);
 // Cache-busting: sem isto, navegador/proxy servia o dados.json antigo e
